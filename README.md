@@ -8,7 +8,9 @@ Esta versao usa somente `localStorage` no navegador. Nao utiliza Firebase, Googl
 
 Limpar os dados do navegador remove contas, escolas, publicacoes e configuracoes armazenadas localmente.
 
-O cadastro de novas contas administrativas esta desativado. Contas administrativas existentes ainda podem entrar pela aba Administrador.
+## Contas administrativas
+
+O cadastro administrativo serve apenas para demonstracao local. Uma nova conta pode administrar salas que criar, mas nao pode receber acesso a salas existentes. O cadastro e as permissoes ficam no navegador e nao oferecem protecao real para uso publico.
 
 ## Executar
 
