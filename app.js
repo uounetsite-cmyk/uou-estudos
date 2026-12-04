@@ -836,7 +836,6 @@
   // Lista administradores atribuídos e solicitações de entrada pendentes.
   function renderAdminMembers(school) {
     const assignedAdmins = (school.adminIds || []).map(userId => db.users.find(user => user.id === userId)).filter(Boolean);
-    const availableAdminAccounts = db.users.filter(member => member.accountType === "admin" && !(school.adminIds || []).includes(member.id));
     // Recupera solicitações pendentes ou inicia uma lista vazia.
     const pending = school.pendingIds || [];
     const invites = school.invites || [];
@@ -844,7 +843,6 @@
       : invite.usedAt ? `Utilizado por ${memberName(invite.usedBy)}`
         : new Date(invite.expiresAt).getTime() <= Date.now() ? "Expirado" : "Disponível";
     return `<section class="card card-pad"><h2>Administradores da sala (${assignedAdmins.length})</h2><div class="stack">${assignedAdmins.length ? assignedAdmins.map(admin => `<article class="row between member-row"><div class="row">${avatar(admin)}<div><strong>${esc(admin.name)}</strong><div class="muted small">@${esc(admin.username)}</div></div></div>${admin.id !== currentUser().id ? `<button type="button" class="button danger" data-action="member-admin-revoke" data-id="${admin.id}" data-school="${school.id}">Retirar acesso</button>` : `<span class="pill">Você</span>`}</article>`).join("") : `<p class="muted small">Nenhum administrador de sala atribuído.</p>`}</div></section>
-      <section class="card card-pad"><h2>Atribuir administradores</h2><p class="muted small">Somente contas cadastradas pela aba Administrador podem receber acesso administrativo.</p><div class="stack">${availableAdminAccounts.length ? availableAdminAccounts.map(member => `<article class="row between member-row"><div class="row">${avatar(member)}<div><strong>${esc(member.name)}</strong><div class="muted small">@${esc(member.username)}</div></div></div><button class="button secondary" data-action="member-admin-assign" data-id="${member.id}" data-school="${school.id}">Atribuir à sala</button></article>`).join("") : `<p class="muted small">Não há contas administrativas disponíveis para atribuir.</p>`}</div></section>
       <section class="card card-pad"><div class="row between"><div><h2>Convites para alunos</h2><p class="muted small">Cada link pode ser usado uma vez, expira em 24 horas e gera uma solicitação para aprovação.</p></div><button type="button" class="button" data-action="invite-create" data-school="${school.id}">Gerar convite</button></div>${!SHEETS_MODE ? `<p class="muted small">No modo local, os convites ficam neste navegador e não são seguros para uso público.</p>` : ""}<div class="stack">${invites.length ? invites.map(invite => {
         const status = inviteStatus(invite);
         const canRevoke = !invite.usedAt && !invite.revokedAt && status !== "Expirado";
@@ -1712,19 +1710,6 @@
         : `<p class="muted small">Somente JOHN pode alterar o tipo global de conta.</p>`;
       openModal("Editar configuração do membro", `<form id="member-edit-form" data-form="member-edit" data-school="${esc(school.id)}" data-member="${esc(member.id)}"><div class="form-grid"><div class="field"><label>Nome</label><input name="name" maxlength="70" required value="${esc(member.name)}"></div><div class="field"><label>Usuário</label><input name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${esc(member.username)}"></div><div class="field"><label>E-mail</label><input name="email" type="email" maxlength="254" value="${esc(SHEETS_MODE ? "" : member.email || "")}" placeholder="${SHEETS_MODE ? "Deixe vazio para manter o atual" : ""}"></div><div class="field"><label>Biografia</label><textarea name="bio" maxlength="240">${esc(member.bio || "")}</textarea></div></div><label class="row settings-toggle"><input type="checkbox" name="hideRankingIdentity" ${member.hideRankingIdentity === true ? "checked" : ""}> Ocultar nome e colocação do membro no ranking a partir do 4º lugar</label>${accountTypeField}</form>`, "Salvar alterações");
       modalRoot.querySelector('[data-action="modal-submit"]').dataset.submit = "member-edit";
-    }
-    if (action === "member-admin-assign") {
-      const school = getSchool(target.dataset.school);
-      const adminAccount = db.users.find(item => item.id === target.dataset.id);
-      if (!canAdmin(school) || !adminAccount || adminAccount.accountType !== "admin" || canAdmin(school, adminAccount)) return;
-      if (!confirm(`Conceder acesso administrativo a ${adminAccount.name} nesta sala?`)) return;
-      school.memberIds ||= [];
-      school.adminIds ||= [];
-      if (!school.memberIds.includes(adminAccount.id)) school.memberIds.push(adminAccount.id);
-      if (!school.adminIds.includes(adminAccount.id)) school.adminIds.push(adminAccount.id);
-      adminAccount.adminIds ||= [];
-      if (!adminAccount.adminIds.includes(school.id)) adminAccount.adminIds.push(school.id);
-      if (saveDB()) { notify("Acesso administrativo atribuído.", "success"); render(); }
     }
     if (action === "member-admin-revoke") {
       const school = getSchool(target.dataset.school), adminId = target.dataset.id;
