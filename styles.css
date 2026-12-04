@@ -1,0 +1,671 @@
+/* Define cores, tipografia e variáveis visuais globais usadas em todo o site. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0920;
+  --surface: #100e2b;
+  --surface-raised: #171438;
+  --surface-hover: #211c4a;
+  --input-bg: #0c0a23;
+  --topbar-bg: rgba(11, 9, 32, .94);
+  --avatar-bg: #27224e;
+  --media-bg: #080719;
+  --cover-bg: linear-gradient(135deg, #272058, #11102a);
+  --school-banner-bg: linear-gradient(115deg, #251c61, #151337 65%, #24204a);
+  --profile-preview-bg: linear-gradient(145deg, #211b4b, #0d0b24);
+  --page-image-overlay: rgba(11, 9, 32, .76);
+  --school-image-overlay: rgba(11, 9, 32, .62);
+  --purple: #7567f8;
+  --purple-hover: #6658e8;
+  --purple-light: #a99eff;
+  --text: #f5f3ff;
+  --muted: #a7a2bc;
+  --border: rgba(169, 158, 255, .16);
+  --success: #5bd6a0;
+  --danger: #ff8296;
+  --warning-bg: rgba(150, 101, 15, .12);
+  --warning-border: rgba(255, 196, 104, .22);
+  --warning-text: #e7c88e;
+  --error-bg: rgba(141, 51, 76, .15);
+  --error-border: rgba(255, 130, 150, .25);
+  --error-text: #ffacb9;
+  --success-bg: rgba(30, 116, 79, .12);
+  --success-border: rgba(91, 214, 160, .25);
+  --success-text: #8ce2b9;
+  --rank-first-text: #d3ccff;
+  --rank-second-text: #c6c1de;
+  --rank-third-text: #e4a957;
+  --modal-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --surface-raised: #f0f1f7;
+  --surface-hover: #e7e9f2;
+  --input-bg: #ffffff;
+  --topbar-bg: rgba(255, 255, 255, .94);
+  --avatar-bg: #e9e9f4;
+  --media-bg: #e8eaf1;
+  --cover-bg: linear-gradient(135deg, #e5e3f5, #f3f4fa);
+  --school-banner-bg: linear-gradient(115deg, #e5e2f5, #f7f7fb 65%, #e8eaf3);
+  --profile-preview-bg: linear-gradient(145deg, #e7e5f5, #f2f3f8);
+  --page-image-overlay: rgba(243, 245, 250, .78);
+  --school-image-overlay: rgba(243, 245, 250, .68);
+  --purple: #5e4dc9;
+  --purple-hover: #5142b7;
+  --purple-light: #5142b7;
+  --text: #242338;
+  --muted: #626477;
+  --border: rgba(36, 35, 56, .14);
+  --success: #247650;
+  --danger: #a33449;
+  --warning-bg: #fff7e6;
+  --warning-border: #f0d99f;
+  --warning-text: #76500a;
+  --error-bg: #fff0f2;
+  --error-border: #f0c4cb;
+  --error-text: #8b293b;
+  --success-bg: #eaf8f1;
+  --success-border: #b7e5cd;
+  --success-text: #236747;
+  --rank-first-text: #5142b7;
+  --rank-second-text: #535467;
+  --rank-third-text: #80530b;
+  --modal-shadow: 0 24px 80px rgba(25, 28, 48, .2);
+}
+
+/* Mantém padding e bordas dentro do tamanho calculado de cada elemento, em todo o site. */
+* { box-sizing: border-box; }
+/* Define fundo, cor de texto e largura mínima para todas as páginas. */
+body {
+  margin: 0; min-width: 320px; background-color: var(--bg); color: var(--text);
+  background-image: linear-gradient(var(--page-image-overlay), var(--page-image-overlay)), url("Captura de tela 2026-12-02 1523590.png");
+  background-size: cover; background-position: center; background-attachment: fixed;
+  transition: background-color .2s, color .2s;
+}
+/* Padroniza a tipografia de campos e botões em formulários e controles. */
+button, input, textarea, select { font: inherit; }
+/* Faz os botões herdarem a cor de texto do tema do site. */
+button { color: inherit; }
+/* Remove o sublinhado padrão dos links e herda a cor, em todas as áreas. */
+a { color: inherit; text-decoration: none; }
+/* Destaca controles ao navegar pelo teclado, melhorando a acessibilidade em todo o site. */
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 2px;
+}
+/* Garante que a estrutura principal ocupe pelo menos a altura da tela. */
+.app-shell { min-height: 100vh; }
+/* Fixa e organiza a barra superior de navegação em todas as páginas. */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 24px;
+  min-height: 70px; padding: 10px max(24px, calc((100vw - 1200px) / 2));
+  background: var(--topbar-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
+}
+/* Organiza o nome e a marca do UOU na barra superior. */
+.brand { display: flex; align-items: center; gap: 9px; min-width: 152px; font-size: 24px; font-weight: 850; letter-spacing: -.06em; }
+/* Estiliza o ícone da marca exibido na navegação e na autenticação. */
+.brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: white; background: var(--purple); font-size: 18px; }
+/* Formata o subtítulo da marca na barra superior. */
+.brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: 0; }
+/* Define o espaço e o posicionamento da busca na barra superior. */
+.search { flex: 1; max-width: 350px; position: relative; }
+/* Estiliza o campo de busca da navegação. */
+.search input { width: 100%; padding: 11px 14px 11px 38px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
+/* Posiciona o ícone dentro do campo de busca da navegação. */
+.search .search-icon { position: absolute; left: 13px; top: 9px; color: var(--muted); }
+.global-search > label { display: block; position: relative; }
+.global-search-results:not(:empty) { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40; max-height: min(60vh, 360px); overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 16px 40px #0005; }
+.student-search-result { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
+.student-search-result:hover, .student-search-result:focus-visible { background: var(--surface-raised); }
+.student-search-result > span:last-child { min-width: 0; }
+.student-search-result strong, .student-search-result small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.student-search-result small { color: var(--muted); }
+.search-empty { margin: 0; padding: 12px; color: var(--muted); font-size: 13px; }
+.student-search-more { display: block; padding: 10px; border-top: 1px solid var(--border); color: var(--purple); font-size: 13px; text-align: center; }
+.student-search-list { display: grid; gap: 8px; }
+.student-search-list .student-search-result { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+/* Organiza os links e botões de navegação na barra superior. */
+.nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+/* Estiliza itens da navegação superior, incluindo botões. */
+.nav a, .nav button { padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+/* Realça o link atual e os itens sob o cursor na navegação superior. */
+.nav a:hover, .nav a.active, .nav button:hover { color: var(--text); background: var(--surface-raised); }
+/* Mantém a troca de tema identificável e acessível na navegação. */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.nav .theme-toggle { padding: 8px 10px; border: 1px solid var(--border); }
+.theme-toggle:hover { border-color: var(--purple); }
+/* Alinha o link de conta e seus elementos na barra superior. */
+.account-link { display: flex; align-items: center; gap: 9px; }
+/* Cria o formato e as cores padrão dos avatares em perfis, feed e ranking. */
+.avatar { width: 36px; height: 36px; display: inline-grid; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: 50%; background: var(--avatar-bg); color: var(--purple-light); font-weight: 700; }
+/* Ajusta imagens para preencher o avatar sem distorção. */
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* Centraliza o conteúdo e define a largura padrão das páginas. */
+.main { width: min(1120px, calc(100% - 40px)); margin: 28px auto 64px; }
+/* Limita a largura de páginas de conteúdo estreito, como formulários. */
+.main.narrow { width: min(720px, calc(100% - 36px)); }
+/* Organiza título, descrição e ações no cabeçalho das páginas. */
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 10px 0 22px; }
+/* Remove margem superior padrão dos títulos e parágrafos em todas as páginas. */
+h1, h2, h3, p { margin-top: 0; }
+/* Define tamanho e espaçamento do título principal das páginas. */
+h1 { margin-bottom: 5px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.035em; }
+/* Define o estilo dos títulos de seção em cartões e páginas. */
+h2 { font-size: 21px; letter-spacing: -.02em; }
+/* Define o tamanho dos subtítulos usados nas seções. */
+h3 { font-size: 16px; }
+/* Aplica a cor secundária a textos auxiliares em todas as áreas. */
+.muted { color: var(--muted); }
+/* Reduz o tamanho de textos identificados como pequenos. */
+.small { font-size: 13px; }
+/* Define o visual padrão dos cartões em feed, perfis, escolas e configurações. */
+.card { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+/* Adiciona espaçamento interno aos cartões que usam essa classe. */
+.card-pad { padding: 20px; }
+/* Define o estilo principal dos botões do site. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px;
+  padding: 9px 15px; border: 1px solid transparent; border-radius: 10px; background: var(--purple);
+  color: #fff; font-weight: 650; cursor: pointer; transition: background .15s, transform .15s;
+}
+/* Realça botões principais quando o ponteiro passa sobre eles. */
+.button:hover { background: var(--purple-hover); transform: translateY(-1px); }
+/* Estiliza botões secundários em formulários e ações. */
+.button.secondary { border-color: var(--border); background: var(--surface-raised); color: var(--text); }
+/* Estiliza botões discretos, usados em ações menos destacadas. */
+.button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+/* Diferencia visualmente ações destrutivas, como remover ou excluir. */
+.button.danger { background: #8d334c; }
+/* Indica quando um botão está indisponível e desativa seu efeito de movimento. */
+.button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+/* Formata botões pequenos com ícone em menus e ações. */
+.icon-button { min-width: 38px; min-height: 38px; padding: 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); cursor: pointer; }
+/* Organiza campos e rótulos de formulários em todas as áreas. */
+.field { display: grid; gap: 7px; margin: 0 0 16px; }
+/* Formata rótulos de campos em formulários e filtros. */
+.field label, .label { color: var(--muted); font-size: 13px; font-weight: 600; }
+/* Define aparência uniforme para campos de texto, listas e entradas reutilizáveis. */
+.field input, .field textarea, .field select, .input {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--input-bg); color: var(--text);
+}
+/* Define altura mínima e redimensionamento vertical das áreas de texto. */
+.field textarea { min-height: 100px; resize: vertical; }
+/* Mantém o esquema escuro nas listas suspensas dos formulários. */
+.field select { color-scheme: inherit; }
+/* Cria um formulário com duas colunas em telas maiores. */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+/* Faz campos marcados ocuparem todas as colunas do formulário. */
+.form-grid .span-2 { grid-column: 1 / -1; }
+/* Formata mensagens informativas em formulários e páginas. */
+.notice { padding: 12px 14px; border: 1px solid rgba(169,158,255,.2); border-radius: 11px; background: rgba(117,103,248,.09); color: var(--muted); font-size: 13px; line-height: 1.55; }
+/* Destaca trechos de código dentro de avisos. */
+.notice code { color: var(--purple-light); }
+/* Identifica avisos de atenção em configurações e segurança. */
+.notice.warning { border-color: var(--warning-border); background: var(--warning-bg); color: var(--warning-text); }
+/* Identifica mensagens de erro em formulários e notificações. */
+.notice.error { border-color: var(--error-border); background: var(--error-bg); color: var(--error-text); }
+/* Identifica confirmações de sucesso em formulários e notificações. */
+.notice.success { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+/* Centraliza e espaça mensagens para listas e áreas sem conteúdo. */
+.empty { padding: 36px 20px; color: var(--muted); text-align: center; }
+/* Destaca o título dentro de mensagens de estado vazio. */
+.empty strong { display: block; margin-bottom: 7px; color: var(--text); }
+/* Alinha horizontalmente itens relacionados em cabeçalhos e listas. */
+.row { display: flex; align-items: center; gap: 12px; }
+/* Encosta os itens de uma linha às extremidades do espaço disponível. */
+.between { justify-content: space-between; }
+/* Empilha cartões e seções com espaçamento consistente. */
+.stack { display: grid; gap: 16px; }
+/* Organiza várias ações lado a lado, permitindo quebra de linha. */
+.inline-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Formata etiquetas compactas em rankings, perfis e contadores. */
+.pill { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 12px; }
+/* Organiza a faixa horizontal de stories no feed. */
+.story-row { display: flex; gap: 15px; overflow-x: auto; padding: 4px 2px 14px; }
+/* Formata cada story clicável do feed. */
+.story { min-width: 76px; border: 0; background: transparent; color: var(--muted); cursor: pointer; text-align: center; }
+/* Aumenta e destaca os avatares exibidos nos stories do feed. */
+.story .avatar { width: 58px; height: 58px; margin: 0 auto 7px; border: 2px solid var(--purple); }
+/* Adiciona espaço inferior ao cartão que contém os stories. */
+.stories-panel { padding-bottom: 12px; }
+/* Define o espaçamento do cartão de criação de publicação no feed. */
+.compose-card { padding: 14px 18px; }
+/* Estiliza o controle que inicia uma nova publicação no feed. */
+.compose-trigger {
+  width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--input-bg); color: var(--muted); text-align: left; cursor: pointer;
+}
+/* Separa as ferramentas de publicação, como anexos, do restante do formulário. */
+.compose-tools { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
+/* Divide o feed em coluna principal e painel lateral. */
+.feed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 20px; }
+/* Adiciona espaçamento interno às publicações do feed. */
+.post { padding: 18px; }
+/* Alinha avatar e informações do autor no cabeçalho de uma publicação. */
+.post-header { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+/* Permite que as informações do autor usem o espaço disponível sem estourar. */
+.post-header .post-meta { flex: 1; min-width: 0; }
+/* Preserva quebras de linha e evita que textos de publicações ultrapassem o cartão. */
+.post-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+/* Dimensiona imagens e vídeos anexados às publicações do feed. */
+.post-media { display: block; width: 100%; max-height: 540px; margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--media-bg); object-fit: contain; }
+/* Separa e organiza botões de interação abaixo das publicações. */
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border); }
+/* Formata botões de ações de publicação, como curtir e comentar. */
+.post-actions button { padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+/* Realça ações selecionadas ou sob o ponteiro nas publicações. */
+.post-actions button:hover, .post-actions button.is-active { color: var(--purple-light); background: var(--surface-raised); }
+/* Organiza os comentários abaixo de uma publicação. */
+.comments { display: grid; gap: 10px; margin-top: 14px; }
+/* Destaca visualmente cada comentário no feed. */
+.comment { padding: 10px 12px; border-radius: 10px; background: var(--surface-raised); font-size: 13px; }
+/* Cria o banner visual da página de uma escola com conteúdo alinhado na base. */
+.school-cover { display: grid; min-height: 185px; align-items: end; padding: 22px; overflow: hidden; border-radius: 17px; background: var(--school-banner-bg); }
+/* Ajusta a imagem de capa da escola como plano de fundo decorativo. */
+.school-cover img { width: 100%; height: 185px; position: absolute; inset: 0; object-fit: cover; opacity: .35; }
+/* Define o contexto de posicionamento da faixa e capa da escola. */
+.school-banner { position: relative; overflow: hidden; }
+/* Mantém textos e ações da capa acima da imagem de fundo da escola. */
+.school-cover > div { position: relative; z-index: 1; }
+/* Organiza abas de Feed, Ranking, Arquivos e outras áreas da escola. */
+.school-tabs { display: flex; gap: 7px; overflow-x: auto; margin: 14px 0 20px; padding-bottom: 4px; }
+/* Formata cada link de navegação dentro da página da escola. */
+.school-tabs a { padding: 10px 14px; border-radius: 9px; color: var(--muted); white-space: nowrap; }
+/* Destaca a aba ativa ou sob o ponteiro na navegação da escola. */
+.school-tabs a.active, .school-tabs a:hover { background: var(--purple); color: #fff; }
+/* Adiciona espaço acima da página de listagem de escolas. */
+.schools-page { margin-top: 26px; }
+/* Estiliza a faixa de apresentação no topo da listagem de escolas. */
+.schools-hero {
+  display: flex; align-items: center; gap: 20px; min-height: 145px; margin-bottom: 18px; padding: 22px 26px;
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--school-image-overlay), var(--school-image-overlay)), url("Entrada do Centro Educa Mais Jacira de Oliveira e Silva.png");
+  background-size: cover; background-position: center;
+}
+/* Desenha o ícone de destaque no topo da listagem de escolas. */
+.schools-hero-icon {
+  display: grid; width: 76px; height: 76px; flex: 0 0 auto; place-items: center; border-radius: 18px;
+  background: rgba(117,103,248,.17); color: var(--purple-light); font-size: 45px;
+}
+/* Faz o texto do destaque da listagem de escolas usar o espaço restante. */
+.schools-hero-copy { flex: 1; }
+/* Ajusta a margem do título no destaque da listagem de escolas. */
+.schools-hero-copy h1 { margin-bottom: 5px; }
+/* Formata a descrição no destaque da listagem de escolas. */
+.schools-hero-copy p { margin: 0; color: var(--muted); }
+/* Organiza o campo de pesquisa da listagem de escolas. */
+.schools-search {
+  display: flex; align-items: center; gap: 11px; margin: 0 0 20px; padding: 0 15px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted);
+}
+/* Aumenta o ícone ao lado da busca de escolas. */
+.schools-search span { font-size: 23px; }
+/* Estiliza o campo de texto para buscar escolas. */
+.schools-search input { width: 100%; min-height: 48px; border: 0; outline: 0; background: transparent; color: var(--text); }
+/* Remove o contorno duplicado do campo de busca de escolas ao receber foco. */
+.schools-search input:focus-visible { outline: 0; }
+/* Centraliza o estado vazio na listagem de escolas. */
+.schools-empty { min-height: 250px; display: grid; place-content: center; }
+/* Destaca o ícone exibido quando a busca de escolas não retorna resultados. */
+.empty-icon { margin-bottom: 12px; color: var(--purple-light); font-size: 40px; }
+/* Organiza os cartões de escolas em três colunas em telas grandes. */
+.school-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* Impede que conteúdo interno ultrapasse o cartão de cada escola. */
+.school-card { overflow: hidden; }
+/* Cria a área de capa e ícone nos cartões da listagem de escolas. */
+.school-card .cover { display: grid; min-height: 130px; place-items: center; background: var(--cover-bg); color: var(--purple-light); font-size: 42px; }
+/* Adiciona espaçamento ao texto e ações dos cartões de escola. */
+.school-card .body { padding: 16px; }
+/* Exibe imagens de capa nos cartões da listagem de escolas. */
+.school-card .cover img { display: block; }
+/* Organiza cada evento na prévia de eventos da página de escola. */
+.event-preview { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
+/* Remove a borda superior do primeiro evento da prévia. */
+.event-preview:first-child { border-top: 0; }
+/* Formata data e informações auxiliares na prévia de eventos. */
+.event-preview span, .event-preview small { color: var(--muted); font-size: 12px; }
+/* Dá destaque à informação principal do evento na prévia. */
+.event-preview span { color: var(--purple-light); }
+/* Divide o feed da escola entre publicações e painel lateral. */
+.school-feed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 18px; }
+/* Mantém o painel lateral do feed da escola visível durante a rolagem. */
+.school-feed-aside { position: sticky; top: 90px; }
+/* Organiza os participantes da prévia de ranking na página da escola. */
+.ranking-preview-list { display: grid; gap: 12px; margin: 14px 0; }
+/* Alinha posição, avatar, nome e pontuação na prévia do ranking. */
+.ranking-preview-row { display: grid; grid-template-columns: minmax(42px, auto) 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; }
+/* Ajusta avatares de participantes na prévia compacta do ranking. */
+.ranking-preview-row .avatar { width: 29px; height: 29px; font-size: 11px; }
+/* Evita que nomes extensos quebrem o alinhamento da prévia de ranking. */
+.ranking-preview-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Aplica cor secundária à pontuação na prévia do ranking da escola. */
+.ranking-preview-row > span:last-child { color: var(--muted); }
+/* Destaca o número de posição na prévia do ranking. */
+.rank-number { color: var(--purple-light); font-weight: 750; }
+/* Formata o link para abrir o ranking completo da escola. */
+.text-link { display: inline-block; margin-top: 8px; color: var(--purple-light); font-size: 13px; }
+/* Divide a página de ranking entre classificação e painel lateral. */
+.ranking-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 18px; }
+/* Evita que a tabela principal de ranking ultrapasse sua coluna. */
+.ranking-main { min-width: 0; }
+/* Organiza título, descrição e contador da página de ranking. */
+.ranking-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+/* Ajusta o espaçamento do título na página de ranking. */
+.ranking-title h2 { margin-bottom: 4px; }
+/* Recorta a tabela de ranking dentro do cartão. */
+.ranking-table { overflow: hidden; }
+/* Define largura e alinhamento da coluna de posição na tabela de ranking. */
+.ranking-table th:first-child, .ranking-table td:first-child { width: 78px; text-align: center; }
+/* Dá altura consistente às linhas da tabela de ranking. */
+.ranking-table td { height: 58px; }
+/* Alinha avatar e nome de cada participante na tabela de ranking. */
+.ranking-member { display: flex; align-items: center; gap: 10px; }
+/* Define o tamanho dos avatares na tabela de ranking. */
+.ranking-member .avatar { width: 34px; height: 34px; }
+/* Cria o marcador visual da colocação de cada participante no ranking. */
+.rank-badge { display: inline-grid; min-width: 26px; height: 26px; place-items: center; border-radius: 8px; background: var(--surface-raised); color: var(--muted); font-weight: 700; }
+/* Realça a primeira colocação na tabela de ranking. */
+.rank-badge.rank-1 { background: rgba(117,103,248,.24); color: var(--rank-first-text); }
+/* Diferencia a segunda colocação na tabela de ranking. */
+.rank-badge.rank-2 { color: var(--rank-second-text); }
+/* Diferencia a terceira colocação na tabela de ranking. */
+.rank-badge.rank-3 { color: var(--rank-third-text); }
+.rank-medal { display: inline-block; margin-right: 3px; font-size: 17px; vertical-align: middle; }
+/* Mantém o painel lateral do ranking visível durante a rolagem. */
+.ranking-aside { position: sticky; top: 90px; }
+/* Organiza o título e o contador na configuração administrativa do ranking. */
+.ranking-config-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* Ajusta o espaço abaixo do título no painel de configuração do ranking. */
+.ranking-config-heading h2 { margin-bottom: 5px; }
+/* Divide as configurações do ranking entre métodos e parâmetros. */
+.ranking-settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .8fr); gap: 22px; margin: 18px 0 24px; }
+/* Organiza as opções de método de cálculo na configuração do ranking. */
+.calculation-methods { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+/* Formata o título do grupo de métodos de cálculo do ranking. */
+.calculation-methods legend { margin-bottom: 10px; color: var(--muted); font-size: 13px; font-weight: 650; }
+/* Formata cada opção de cálculo na configuração administrativa do ranking. */
+.calculation-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--input-bg); cursor: pointer; }
+/* Destaca o método de cálculo selecionado na configuração do ranking. */
+.calculation-option:has(input:checked) { border-color: rgba(117,103,248,.7); background: rgba(117,103,248,.1); }
+/* Aplica a cor do tema aos seletores de método de cálculo do ranking. */
+.calculation-option input { margin-top: 3px; accent-color: var(--purple); }
+/* Empilha o nome e a descrição de cada método de cálculo. */
+.calculation-option span { display: grid; gap: 4px; }
+/* Destaca o nome de cada método de cálculo na administração do ranking. */
+.calculation-option strong { font-size: 13px; }
+/* Formata a descrição auxiliar de cada método de cálculo do ranking. */
+.calculation-option small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+/* Delimita o painel de escala e avaliações ausentes na configuração do ranking. */
+.ranking-config-side { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+/* Separa o cabeçalho das avaliações no painel administrativo do ranking. */
+.evaluations-heading { margin: 14px 0; padding-top: 17px; border-top: 1px solid var(--border); }
+/* Ajusta o espaçamento dos títulos e descrições do cabeçalho de avaliações. */
+.evaluations-heading h3, .evaluations-heading p { margin-bottom: 4px; }
+/* Separa cada avaliação configurada no painel administrativo do ranking. */
+.evaluation-row { padding: 13px 0; border-bottom: 1px solid var(--border); }
+/* Reduz o espaçamento inferior dos campos de cada avaliação configurada. */
+.evaluation-row .field { margin-bottom: 8px; }
+.ranking-area-config > .row { align-items: flex-start; margin-bottom: 12px; }
+.subject-config-row { grid-template-columns: minmax(180px, 1fr) minmax(130px, .4fr) auto; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.subject-config-row .field { margin-bottom: 8px; }
+.subject-config-row button { margin-bottom: 16px; }
+/* Empilha os dados de posição e nota do ranking individual. */
+.personal-rank { display: grid; gap: 14px; }
+/* Alinha avatar e informações do usuário no cartão de ranking individual. */
+.personal-rank-user { display: flex; align-items: center; gap: 11px; }
+/* Define o tamanho do avatar no cartão de ranking individual. */
+.personal-rank-user .avatar { width: 52px; height: 52px; }
+/* Organiza nome e informações do usuário no cartão de ranking individual. */
+.personal-rank-user div { display: grid; gap: 4px; }
+/* Formata informações complementares no cartão de ranking individual. */
+.personal-rank-user span { color: var(--muted); font-size: 12px; }
+/* Destaca a pontuação do usuário no cartão de ranking individual. */
+.personal-score { font-size: 25px; }
+/* Centraliza o conteúdo quando não há dados de evolução no ranking individual. */
+.evolution-empty { min-height: 122px; display: grid; place-content: center; text-align: center; }
+/* Destaca o ícone do estado vazio de evolução no ranking individual. */
+.evolution-empty > span { color: var(--purple-light); font-size: 42px; }
+/* Ajusta o espaçamento da mensagem sem dados de evolução do ranking. */
+.evolution-empty p { margin: 8px 0 0; }
+/* Organiza atalhos do painel administrativo em quatro colunas. */
+.admin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+/* Formata cartões de acesso às áreas do painel administrativo. */
+.admin-grid a { min-height: 115px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+/* Realça atalhos do painel administrativo quando estão sob o ponteiro. */
+.admin-grid a:hover { border-color: var(--purple); background: var(--surface-raised); }
+/* Exibe o título do atalho administrativo em uma linha própria. */
+.admin-grid strong { display: block; margin: 8px 0 5px; }
+/* Formata a descrição auxiliar dos atalhos do painel administrativo. */
+.admin-grid span { color: var(--muted); font-size: 12px; }
+/* Limita a largura do conteúdo do painel administrativo. */
+.admin-main { max-width: 1080px; }
+/* Destaca o cabeçalho do painel administrativo e sua escola selecionada. */
+.admin-page-heading { padding: 18px 20px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+/* Alinha ícone e identificação da escola no cabeçalho administrativo. */
+.admin-page-heading .row { gap: 14px; }
+/* Ajusta o tamanho do título do painel administrativo. */
+.admin-page-heading h1 { font-size: 24px; }
+/* Formata o texto auxiliar no cabeçalho do painel administrativo. */
+.admin-page-heading p { margin-bottom: 0; font-size: 13px; }
+/* Destaca o ícone de coroa do cabeçalho administrativo. */
+.admin-crown { color: var(--purple); font-size: 38px; }
+/* Organiza os indicadores-resumo do painel administrativo. */
+.admin-summary { display: flex; gap: 8px; margin-bottom: 14px; }
+/* Formata ícones usados nos cartões do painel administrativo. */
+.admin-icon { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 12px; background: rgba(117,103,248,.14); color: var(--purple-light) !important; font-size: 24px !important; }
+/* Mantém legível o texto dos controles de configuração da escola. */
+.settings-toggle { color: var(--text) !important; }
+/* Aplica a cor do tema ao seletor de configurações da escola. */
+.settings-toggle input { accent-color: var(--purple); }
+/* Organiza as abas internas do painel administrativo. */
+.subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+/* Formata os links de navegação do painel administrativo. */
+.subnav a { padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 13px; }
+/* Destaca a seção ativa nas abas do painel administrativo. */
+.subnav a.active { background: var(--surface-raised); color: var(--text); }
+/* Permite rolagem horizontal em tabelas largas, como notas e membros. */
+.table-wrap { overflow-x: auto; }
+/* Define largura e espaçamento base das tabelas do site. */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* Formata células e cabeçalhos de tabelas em ranking e administração. */
+th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+/* Diferencia cabeçalhos das tabelas de dados. */
+th { color: var(--muted); font-size: 12px; font-weight: 600; }
+/* Cria o fundo escurecido sobre o qual aparecem as janelas modais. */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: rgba(3,2,14,.78); }
+/* Define tamanho, rolagem e aparência do conteúdo das janelas modais. */
+.modal { width: min(560px, 100%); max-height: min(90vh, 850px); overflow: auto; padding: 22px; border: 1px solid var(--border); border-radius: 17px; background: var(--surface); box-shadow: var(--modal-shadow); }
+/* Espaça o título dentro das janelas modais. */
+.modal h2 { margin-bottom: 18px; }
+/* Alinha botões de confirmação no rodapé das janelas modais. */
+.modal-footer { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+/* Centraliza formulários de entrada e cadastro na tela. */
+.auth-wrap { display: grid; min-height: calc(100vh - 70px); place-items: center; padding: 28px 18px; }
+/* Define largura e espaçamento do cartão de autenticação. */
+.auth-card { width: min(470px, 100%); padding: clamp(22px, 5vw, 36px); }
+/* Alinha a marca e o controle de tema na tela de autenticação. */
+.auth-brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
+.auth-card .brand { margin-bottom: 0; }
+.auth-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.auth-mode-tabs a { padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); text-align: center; }
+.auth-mode-tabs a.active, .auth-mode-tabs a:hover { background: var(--purple); border-color: var(--purple); color: #fff; }
+/* Alinha foto, nome e ações no cabeçalho do perfil. */
+.profile-head { display: flex; align-items: center; gap: 20px; padding: 23px; }
+/* Define o tamanho do avatar grande no cabeçalho do perfil. */
+.profile-head .avatar { width: 88px; height: 88px; font-size: 26px; }
+/* Organiza as abas de publicações e informações do perfil. */
+.profile-tabs { display: flex; gap: 8px; margin: 18px 0; }
+/* Formata os botões de navegação entre seções do perfil. */
+.profile-tabs button { padding: 9px 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; }
+/* Destaca a aba ativa no perfil do usuário. */
+.profile-tabs button.active { color: var(--text); background: var(--surface-raised); }
+/* Organiza indicadores numéricos do perfil em três colunas. */
+.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+/* Formata cada indicador numérico do perfil. */
+.metric { padding: 16px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+/* Destaca o valor principal de cada indicador do perfil. */
+.metric strong { display: block; font-size: 24px; }
+/* Divide a página de perfil em barra lateral e conteúdo. */
+.profile-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 22px; }
+/* Mantém e centraliza a barra lateral com informações do perfil. */
+.profile-sidebar { position: sticky; top: 92px; padding: 24px 20px; text-align: center; }
+/* Aumenta o avatar principal exibido na barra lateral do perfil. */
+.profile-avatar { display: flex; justify-content: center; margin-bottom: 14px; }
+/* Destaca o avatar e a borda na barra lateral do perfil. */
+.profile-sidebar .avatar { width: 106px; height: 106px; border: 3px solid var(--purple); font-size: 32px; }
+/* Ajusta o título e evita que nomes longos estourem o perfil. */
+.profile-sidebar h1 { font-size: 24px; overflow-wrap: anywhere; }
+/* Espaça as informações textuais da barra lateral do perfil. */
+.profile-sidebar > p { margin-bottom: 10px; }
+/* Melhora a leitura da descrição pessoal no perfil. */
+.profile-bio { line-height: 1.5; }
+/* Organiza estatísticas do usuário em três colunas no perfil. */
+.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px -8px; }
+/* Empilha valor e rótulo em cada estatística do perfil. */
+.profile-stats div { display: grid; gap: 3px; }
+/* Destaca os números das estatísticas do perfil. */
+.profile-stats strong { font-size: 18px; }
+/* Formata os rótulos das estatísticas do perfil. */
+.profile-stats span { color: var(--muted); font-size: 11px; }
+/* Empilha ações de edição e gerenciamento do perfil. */
+.profile-edit-actions { display: grid; gap: 8px; }
+/* Evita que o conteúdo principal do perfil ultrapasse sua coluna. */
+.profile-content { min-width: 0; }
+/* Organiza prévias de publicações em uma grade de três colunas no perfil. */
+.profile-post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+/* Delimita o cartão de cada publicação na grade do perfil. */
+.profile-post-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+/* Centraliza e preenche a prévia de mídia ou texto da publicação no perfil. */
+.profile-post-preview { display: grid; min-height: 150px; place-items: center; overflow: hidden; background: var(--profile-preview-bg); }
+/* Ajusta imagens de publicações na grade de perfil. */
+.profile-post-preview img { width: 100%; height: 190px; object-fit: cover; }
+/* Limita e formata o trecho de texto mostrado na prévia do perfil. */
+.profile-post-preview p { width: 100%; max-height: 150px; overflow: hidden; margin: 0; padding: 14px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+/* Exibe a legenda resumida abaixo das publicações do perfil. */
+.profile-post-caption { display: block; overflow: hidden; padding: 9px 10px; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+/* Destaca o ícone que identifica mídia nas publicações do perfil. */
+.profile-media-icon { color: var(--purple-light); font-size: 38px; }
+/* Formata a nota informativa no rodapé das páginas. */
+.footer-note { margin: 30px 0 10px; color: var(--muted); text-align: center; font-size: 11px; }
+/* Oculta o botão de menu móvel em telas largas. */
+.mobile-menu { display: none; }
+
+/* Adapta navegação, feed, escolas, ranking e perfil para tablets e telas médias. */
+@media (max-width: 860px) {
+  /* Permite que a barra superior quebre em linhas em telas médias. */
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
+  /* Remove a largura mínima da marca para acomodar a navegação. */
+  .brand { min-width: auto; }
+  /* Move a busca para uma linha inteira em telas médias. */
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  /* Reduz o espaçamento entre itens da navegação em tablets. */
+  .nav { gap: 0; }
+  /* Reduz tamanho e espaçamento de links e botões da navegação em tablets. */
+  .nav a, .nav button { padding: 9px 8px; font-size: 13px; }
+  /* Empilha as colunas do feed em telas médias. */
+  .feed-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Oculta o painel lateral do feed em telas médias. */
+  .feed-aside { display: none; }
+  /* Exibe cartões de escola em duas colunas em tablets. */
+  .school-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Exibe atalhos administrativos em duas colunas em tablets. */
+  .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Empilha colunas do feed e ranking da escola em telas médias. */
+  .school-feed-layout, .ranking-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Desativa painéis laterais fixos quando o layout fica em uma coluna. */
+  .school-feed-aside, .ranking-aside { position: static; }
+  /* Divide o painel lateral do ranking em duas colunas em tablets. */
+  .ranking-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Empilha as opções de configuração do ranking em telas médias. */
+  .ranking-settings-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Reduz a coluna lateral do perfil para caber em tablets. */
+  .profile-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+}
+/* Adapta todas as páginas para smartphones estreitos. */
+@media (max-width: 560px) {
+  /* Reduz margens laterais e superiores do conteúdo em celulares. */
+  .main, .main.narrow { width: calc(100% - 24px); margin-top: 20px; }
+  /* Compacta a barra superior em telas pequenas. */
+  .topbar { gap: 6px; min-height: 62px; }
+  /* Reduz o tamanho da marca em celulares. */
+  .brand { font-size: 20px; }
+  /* Oculta o subtítulo da marca para poupar espaço no celular. */
+  .brand small { display: none; }
+  /* Reduz o ícone da marca em celulares. */
+  .brand-mark { width: 31px; height: 31px; }
+  /* Move a navegação para uma linha própria na barra superior móvel. */
+  .nav { width: 100%; order: 4; justify-content: space-between; margin: 0; border-top: 1px solid var(--border); }
+  /* Compacta os itens da navegação superior em celulares. */
+  .nav a, .nav button { padding: 9px 6px; font-size: 12px; }
+  /* Oculta o nome da conta na navegação móvel. */
+  .account-link .account-name { display: none; }
+  /* Alinha o atalho da conta à direita na navegação móvel. */
+  .account-link { margin-left: auto; }
+  /* Mantém a busca em uma linha inteira na barra móvel. */
+  .search { order: 3; flex-basis: 100%; }
+  /* Alinha cabeçalhos de página no topo em telas estreitas. */
+  .page-heading { align-items: flex-start; }
+  /* Reduz botões no cabeçalho das páginas em celulares. */
+  .page-heading .button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+  /* Empilha campos de formulário em uma única coluna no celular. */
+  .form-grid { grid-template-columns: 1fr; }
+  /* Faz campos largos ocuparem a coluna única do formulário móvel. */
+  .form-grid .span-2 { grid-column: auto; }
+  /* Exibe um cartão de escola por linha em celulares. */
+  .school-grid { grid-template-columns: 1fr; }
+  /* Compacta e reorganiza o destaque da listagem de escolas em celulares. */
+  .schools-hero { min-height: 0; flex-wrap: wrap; gap: 12px; padding: 16px; }
+  /* Reduz o ícone do destaque de escolas em celulares. */
+  .schools-hero-icon { width: 52px; height: 52px; font-size: 32px; }
+  /* Evita que o texto do destaque de escolas fique estreito no celular. */
+  .schools-hero-copy { min-width: 150px; }
+  /* Ajusta o tamanho do título do destaque de escolas em celulares. */
+  .schools-hero-copy h1 { font-size: 25px; }
+  /* Faz o botão do destaque de escolas ocupar a largura disponível no celular. */
+  .schools-hero > .button { width: 100%; }
+  /* Mantém os atalhos administrativos em duas colunas compactas no celular. */
+  .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  /* Reduz altura e espaçamento dos atalhos administrativos em celulares. */
+  .admin-grid a { min-height: 108px; padding: 13px; }
+  /* Empilha indicadores do perfil em uma coluna em telas pequenas. */
+  .metric-grid { grid-template-columns: 1fr; }
+  /* Alinha o cabeçalho do perfil e reduz seu espaçamento em celulares. */
+  .profile-head { align-items: flex-start; padding: 16px; }
+  /* Reduz o avatar do cabeçalho de perfil em celulares. */
+  .profile-head .avatar { width: 66px; height: 66px; }
+  /* Permite que as ações do cabeçalho do perfil usem toda a largura. */
+  .profile-head .inline-actions { width: 100%; }
+  /* Reduz a altura da capa da escola em celulares. */
+  .school-banner .school-cover { min-height: 160px; }
+  /* Exibe os cartões laterais do ranking em uma coluna em celulares. */
+  .ranking-aside { grid-template-columns: 1fr; }
+  /* Alinha o cabeçalho das avaliações pelo topo em celulares. */
+  .evaluations-heading { align-items: flex-start; }
+  /* Compacta o botão de adicionar avaliação em celulares. */
+  .evaluations-heading .button { padding: 8px 10px; font-size: 12px; }
+  /* Mantém a tabela de ranking legível com rolagem horizontal em celulares. */
+  .ranking-table table { min-width: 560px; }
+  /* Empilha barra lateral e conteúdo do perfil em celulares. */
+  .profile-layout { grid-template-columns: 1fr; }
+  /* Desativa a posição fixa da barra lateral do perfil em celulares. */
+  .profile-sidebar { position: static; }
+  /* Exibe ações de edição do perfil em duas colunas no celular. */
+  .profile-edit-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Exibe prévias de publicações do perfil em duas colunas no celular. */
+  .profile-post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Reduz dimensões das prévias de publicações no perfil móvel. */
+  .profile-post-preview, .profile-post-preview img { min-height: 120px; height: 140px; }
+  /* Empilha e compacta o cabeçalho do painel administrativo em celulares. */
+  .admin-page-heading { align-items: flex-start; flex-direction: column; padding: 14px; }
+  /* Libera a largura do seletor de escola no painel administrativo móvel. */
+  .admin-page-heading select { max-width: none !important; }
+  /* Reduz o espaço entre as colunas do feed escolar em celulares. */
+  .school-feed-layout { gap: 12px; }
+  /* Reduz o espaçamento interno das janelas modais em celulares. */
+  .modal { padding: 18px; }
+}
