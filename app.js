@@ -8,9 +8,6 @@
   const SESSION_KEY = "uouestudos.session.v1";
   const SHEETS_SESSION_KEY = "uouestudos.sheets-session.v1";
   const PENDING_INVITE_KEY = "uouestudos.pending-invite.v1";
-  const ADMIN_ACCESS_KEY = "UOUNET";
-  let adminGateOpen = false;
-  let adminGateKey = "";
   // Chave que guarda a preferência visual neste navegador.
   const THEME_KEY = "uouestudos.theme.v1";
   // Aplicação deliberadamente limitada ao armazenamento local deste navegador.
@@ -357,24 +354,15 @@
     db = loadDB();
     // Separa a rota em segmentos como nome da página, identificador e aba.
     const parts = routeParts();
+    if (["admin-key", "admin-register"].includes(parts[0])) {
+      setRoute("/admin-login");
+      return;
+    }
     // Identifica a sessão para bloquear rotas privadas quando não há login.
     const user = currentUser();
     // Exige autenticação para qualquer rota diferente das telas de autenticação.
-    if (!user && !["login", "register", "admin-key", "admin-login", "admin-register", "invite"].includes(parts[0])) return renderAuth("login");
-    if (["login", "register"].includes(parts[0])) {
-      adminGateOpen = false;
-      adminGateKey = "";
-      return renderAuth(parts[0]);
-    }
-    if (parts[0] === "admin-key") {
-      adminGateOpen = false;
-      adminGateKey = "";
-      return renderAuth(parts[0]);
-    }
-    if (["admin-login", "admin-register"].includes(parts[0])) {
-      if (!adminGateOpen) { setRoute("/admin-key"); return; }
-      return renderAuth(parts[0]);
-    }
+    if (!user && !["login", "register", "admin-login", "invite"].includes(parts[0])) return renderAuth("login");
+    if (["login", "register", "admin-login"].includes(parts[0])) return renderAuth(parts[0]);
     if (parts[0] === "invite") return renderInvite(parts[1] || "");
     // Direciona as demais rotas para suas respectivas páginas do site.
     if (parts[0] === "schools") {
@@ -437,19 +425,17 @@
   // Desenha o formulário de entrada ou cadastro conforme o modo recebido.
   function renderAuth(mode) {
     const userRegister = mode === "register";
-    const adminRegister = mode === "admin-register";
-    const register = userRegister || adminRegister;
-    const adminGate = mode === "admin-key";
+    const register = userRegister;
     const adminLogin = mode === "admin-login";
-    const adminMode = adminGate || adminLogin || adminRegister;
-    const formKind = adminGate ? "admin-key" : adminLogin ? "admin-login" : adminRegister ? "admin-register" : userRegister ? "register" : "login";
-    const title = adminGate ? "Acesso de administrador" : adminMode ? adminRegister ? "Criar conta administrativa" : "Login do administrador" : register ? "Criar conta" : "Boas-vindas";
-    const subtitle = adminGate ? "Informe a palavra-chave para continuar." : adminRegister ? "Cadastre uma conta administrativa separada." : adminLogin ? "Entre com sua conta administrativa." : register ? "Crie seu perfil para começar." : "Entre para continuar para sua comunidade escolar.";
-    const authTabs = `<nav class="auth-mode-tabs" aria-label="Tipo de acesso"><a class="${adminMode ? "" : "active"}" href="#/login">Usuário</a><a class="${adminMode ? "active" : ""}" href="#/admin-key">Administrador</a></nav>`;
+    const adminMode = adminLogin;
+    const formKind = adminLogin ? "admin-login" : userRegister ? "register" : "login";
+    const title = adminMode ? "Login do administrador" : register ? "Criar conta" : "Boas-vindas";
+    const subtitle = adminLogin ? "Entre com sua conta administrativa." : register ? "Crie seu perfil para começar." : "Entre para continuar para sua comunidade escolar.";
+    const authTabs = `<nav class="auth-mode-tabs" aria-label="Tipo de acesso"><a class="${adminMode ? "" : "active"}" href="#/login">Usuário</a><a class="${adminMode ? "active" : ""}" href="#/admin-login">Administrador</a></nav>`;
     const identityFields = `<div class="field"><label for="name">Nome</label><input id="name" name="name" required maxlength="70" autocomplete="name"></div>
       <div class="field"><label for="username">Nome de usuário</label><input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username"><small class="muted">Letras, números e _</small></div>
       <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="email"></div>`;
-    const passwordField = `<div class="field"><div class="row between"><label for="password">Senha</label>${adminMode && !adminGate ? `<small class="muted">Obrigatório incluir “UOU”</small>` : ""}</div><input id="password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"></div>`;
+    const passwordField = `<div class="field"><div class="row between"><label for="password">Senha</label>${adminMode ? `<small class="muted">Obrigatório incluir “UOU”</small>` : ""}</div><input id="password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"></div>`;
     // Monta o formulário adequado e oculta a barra de navegação nesta tela pública.
     shell(`<main class="auth-wrap"><section class="auth-card card">
       <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span>UOU<small>Uouestudos</small></span></a>${themeToggle()}</div>
@@ -457,14 +443,11 @@
       <p class="muted">${subtitle}</p>
       ${authNotice()}
       <form data-form="${formKind}" class="stack" style="gap:0;margin-top:18px">
-        ${adminGate ? `<div class="field"><label for="access-key">Palavra-chave</label><input id="access-key" name="accessKey" type="password" required autocomplete="off"></div>` :
-          register ? `${identityFields}${passwordField}<div class="field"><label for="confirm">Confirmar senha</label><input id="confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password"></div>` :
+        ${register ? `${identityFields}${passwordField}<div class="field"><label for="confirm">Confirmar senha</label><input id="confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password"></div>` :
           `<div class="field"><label for="login">E-mail ou nome de usuário</label><input id="login" name="login" required autocomplete="username"></div>${passwordField}`}
-        <button class="button" type="submit">${adminGate ? "Continuar" : register ? "Cadastrar" : "Entrar"}</button>
+        <button class="button" type="submit">${register ? "Cadastrar" : "Entrar"}</button>
       </form>
-      <p class="muted small" style="margin:18px 0 0">${adminGate ? `Acesso de usuário? <a href="#/login">Voltar ao login</a>` :
-        adminRegister ? `Já tem conta administrativa? <a href="#/admin-login">Entrar</a>` :
-        adminLogin ? `Ainda não tem conta administrativa? <a href="#/admin-register">Cadastrar</a>` :
+      <p class="muted small" style="margin:18px 0 0">${adminLogin ? `Acesso de usuário? <a href="#/login">Voltar ao login</a>` :
         userRegister ? `Já tem conta? <a href="#/login">Entrar</a>` : `Ainda não tem conta? <a href="#/register">Cadastrar</a>`}</p>
     </section></main>`, { header: false });
   }
@@ -479,26 +462,16 @@
     // Lê os campos preenchidos pelo usuário em um objeto chave/valor.
     const fields = Object.fromEntries(new FormData(form).entries());
     const kind = form.dataset.form;
-    if (kind === "admin-key") {
-      try {
-        if (SHEETS_MODE) await runSheetsMethod("verifyAdminAccessKey", fields.accessKey);
-        else if (fields.accessKey !== ADMIN_ACCESS_KEY) throw new Error("Palavra-chave incorreta.");
-        adminGateOpen = true;
-        adminGateKey = fields.accessKey;
-        setRoute("/admin-login");
-      } catch (error) { notify(error.message || "Não foi possível validar a palavra-chave.", "error"); }
+    if (kind === "admin-key" || kind === "admin-register") {
+      notify("O cadastro de novas contas administrativas está desativado.", "error");
       return;
     }
-    const adminRegister = kind === "admin-register";
-    const register = kind === "register" || adminRegister;
+    const register = kind === "register";
     const adminLogin = kind === "admin-login";
-    if (adminRegister && !adminGateOpen) return setRoute("/admin-key");
-    if (adminLogin && !adminGateOpen) return setRoute("/admin-key");
     if (register) {
       // Remove espaços e padroniza maiúsculas para evitar duplicidades de usuário/e-mail.
       const username = fields.username.trim().toLowerCase();
       const email = fields.email.trim().toLowerCase();
-      if (adminRegister && !hasAdminPasswordMark(fields.password)) return notify("A senha administrativa deve conter “UOU”.", "error");
       // Interrompe o cadastro e mostra erro se as duas senhas forem diferentes.
       if (fields.password !== fields.confirm) return notify("As senhas não conferem.", "error");
       // Impede criar outra conta com um e-mail ou nome de usuário já usado.
@@ -509,19 +482,8 @@
         // Gera hash da senha, cria a conta e persiste os dados sem armazenar a senha original.
         const passwordHash = await passwordDigest(fields.password, salt);
         // Cria o objeto da conta com perfil, permissões e listas iniciais vazias.
-        const chiefAvailable = !db.users.some(item => item.accountType === "chief-admin");
-        const isChiefCandidate = adminRegister && chiefAvailable && fields.name.trim().toUpperCase() === "JOHN";
-        const user = { id: id(), name: isChiefCandidate ? "JOHN" : fields.name.trim(), username, email, salt, passwordHash, avatar: "", bio: "", adminIds: [], accountType: isChiefCandidate ? "chief-admin" : adminRegister ? "admin" : "user", savedPostIds: [], hideRankingIdentity: false, createdAt: new Date().toISOString() };
+        const user = { id: id(), name: fields.name.trim(), username, email, salt, passwordHash, avatar: "", bio: "", adminIds: [], accountType: "user", savedPostIds: [], hideRankingIdentity: false, createdAt: new Date().toISOString() };
         if (SHEETS_MODE) {
-          if (adminRegister) {
-            const registration = await runSheetsMethod("registerAdminAccount", user, adminGateKey);
-            notify(registration.accountType === "chief-admin"
-              ? "Conta JOHN criada como administrador chefe com acesso global."
-              : "Conta administrativa criada. Peça a um administrador de sala para atribuir acesso.", "success");
-            setRoute("/admin-login");
-            render();
-            return;
-          }
           const authentication = await runSheetsMethod("registerAccount", user);
           setSheetsSession(authentication);
           setRoute(routeAfterAuthentication("/schools"));
@@ -532,14 +494,6 @@
         db.users.push(user);
         // Se a gravação falhar, remove a conta da memória e encerra o cadastro.
         if (!saveDB()) { db.users = db.users.filter(item => item.id !== user.id); return; }
-        if (adminRegister) {
-          notify(isChiefAdmin(user)
-            ? "Conta JOHN criada como administrador chefe com acesso global."
-            : "Conta administrativa criada. Peça a um administrador de sala para atribuir acesso.", "success");
-          setRoute("/admin-login");
-          render();
-          return;
-        }
         // Inicia a sessão local da nova conta.
         localStorage.setItem(SESSION_KEY, user.id);
         // Abre a página de escolas após o cadastro.
@@ -560,7 +514,7 @@
         const authenticatedUser = authentication.user;
         const hasAdminRole = ["admin", "chief-admin"].includes(authenticatedUser.accountType);
         const hasAssignedSchool = hasAssignedAdminAccess(authenticatedUser.id, authentication.database?.schools, authentication.database?.users);
-        if (adminLogin && !hasAdminRole) return notify("Esta conta não é administrativa. Crie uma conta pela aba Administrador.", "error");
+        if (adminLogin && !hasAdminRole) return notify("Esta conta não possui acesso administrativo.", "error");
         if (adminLogin && !hasAssignedSchool) return notify("Um administrador de sala precisa atribuir acesso à sua conta.", "error");
         if (!adminLogin && hasAdminRole) return notify("Entre pela aba Administrador.", "error");
         setSheetsSession(authentication);
@@ -579,7 +533,7 @@
       // Compara o hash informado com o hash guardado antes de iniciar a sessão local.
       if (await passwordDigest(fields.password, user.salt) !== user.passwordHash) return notify("Senha incorreta.", "error");
       const hasAdminRole = ["admin", "chief-admin"].includes(user.accountType);
-      if (adminLogin && !hasAdminRole) return notify("Esta conta não é administrativa. Crie uma conta pela aba Administrador.", "error");
+      if (adminLogin && !hasAdminRole) return notify("Esta conta não possui acesso administrativo.", "error");
       if (adminLogin && !hasAssignedAdminAccess(user.id)) return notify("Um administrador de sala precisa atribuir acesso à sua conta.", "error");
       if (!adminLogin && hasAdminRole) return notify("Entre pela aba Administrador.", "error");
       // Marca a conta encontrada como sessão ativa neste navegador.
@@ -1557,8 +1511,6 @@
       localStorage.removeItem(SHEETS_SESSION_KEY);
       studentSearch = "";
       studentSearchOpen = false;
-      adminGateOpen = false;
-      adminGateKey = "";
       // Abre a rota de login e encerra o processamento do clique.
       setRoute("/login");
       return;
