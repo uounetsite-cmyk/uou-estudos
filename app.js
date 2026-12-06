@@ -22,6 +22,7 @@
   // Mantém o tema escolhido e inicia no modo escuro quando ainda não há preferência.
   let currentTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = currentTheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "light" ? "#f7f8fc" : "#0b0920");
   // Limite de tamanho de arquivos anexados (500 KB).
   const MAX_UPLOAD_BYTES = 500 * 1024;
   // Elemento da página onde são montadas as telas e a navegação principal.
@@ -382,7 +383,7 @@
       return parts[1] === "new" ? renderSchoolCreate() : renderSchools();
     }
     if (parts[0] === "school") return renderSchool(parts[1], parts[2] || "ranking", parts[3] || "geral");
-    if (parts[0] === "admin") return renderAdmin(parts[1], parts[2] || "overview");
+    if (parts[0] === "admin") return renderAdmin(parts[1], parts[2] || "overview", parts[3]);
     if (parts[0] === "students") return renderStudentSearchPage();
     if (parts[0] === "post") return renderSharedPost(parts[1]);
     if (parts[0] === "profile") return renderProfile();
@@ -801,7 +802,7 @@
   }
 
   // Monta o painel administrativo da escola e seleciona a seção solicitada.
-  function renderAdmin(schoolId, panel) {
+  function renderAdmin(schoolId, panel, selectedSubjectId) {
     // Recupera a conta atual para verificar permissões de administração.
     const user = currentUser();
     // Limita a lista de escolas às administradas pela conta autenticada.
@@ -821,11 +822,12 @@
     // Redireciona para uma escola autorizada se a selecionada não existir ou não pertencer ao usuário.
     if (!school || !canAdmin(school, user)) return setRoute(`/admin/${schools[0].id}/overview`);
     // Lista as áreas válidas do painel e volta à visão geral para uma rota desconhecida.
-    const panels = ["overview", "ranking", "member-management", "members", "events", "files", "about", "settings", "security"];
+    const panels = ["overview", "ranking-subjects", "ranking-grades", "member-management", "members", "events", "files", "about", "settings", "security"];
+    if (panel === "ranking") panel = "ranking-subjects";
     // Substitui por "overview" qualquer nome de painel que não seja reconhecido.
     if (!panels.includes(panel)) panel = "overview";
     // Relaciona as chaves internas de cada painel com o rótulo que aparece na navegação.
-    const panelLabels = { overview: "Visão geral", ranking: "Configurar ranking", "member-management": "Gerenciar membros", members: "Acessos", events: "Gerenciar eventos", files: "Gerenciar arquivos", about: "Editar sobre", settings: "Editar sala", security: "Segurança" };
+    const panelLabels = { overview: "Visão geral", "ranking-subjects": "Gerenciar matérias", "ranking-grades": "Gerenciar notas", "member-management": "Gerenciar membros", members: "Acessos", events: "Gerenciar eventos", files: "Gerenciar arquivos", about: "Editar sobre", settings: "Editar sala", security: "Segurança" };
     // Cria os links das seções administrativas com destaque para a seção atual.
     const links = panels.map(key => `<a class="${key === panel ? "active" : ""}" href="#/admin/${school.id}/${key}">${panelLabels[key]}</a>`).join("");
     let content = "";
@@ -833,7 +835,8 @@
     if (panel === "overview") {
       // Define as áreas, ícones e descrições dos atalhos da tela inicial administrativa.
       const tools = [
-        ["ranking", "♛", "Configurar Ranking", "Defina cálculo e registre notas."],
+        ["ranking-subjects", "♛", "Gerenciar matérias", "Organize áreas, disciplinas e notas máximas."],
+        ["ranking-grades", "▤", "Gerenciar notas", "Escolha uma matéria e lance as notas dos alunos."],
         ["member-management", "♙", "Gerenciar membros", "Edite perfis e preferências ou retire membros da sala."],
         ["settings", "⌂", "Editar sala", "Gerencie alunos, avaliações e configurações da sala."],
         ["members", "♙", "Acessos", "Atribua administradores e analise solicitações."],
@@ -843,11 +846,12 @@
         ["security", "⬡", "Segurança", "Defina acesso e revise denúncias."]
       ];
       // Mostra contadores da escola e cartões que abrem cada ferramenta do painel.
-      content = `<div class="admin-summary"><span class="pill">${school.memberIds.length} membros</span><span class="pill">${school.events.length} eventos</span><span class="pill">${school.files.length} arquivos</span></div><div class="admin-grid">${tools.map(([key, icon, title, description]) => `<a href="#/admin/${school.id}/${key}"><span class="admin-icon" aria-hidden="true">${icon}</span><strong>${title}</strong><span>${description}</span></a>`).join("")}</div>`;
+      content = `<div class="admin-summary"><span class="pill">${school.memberIds.length} membros</span><span class="pill">${school.events.length} eventos</span><span class="pill">${school.files.length} arquivos</span></div><div class="admin-grid">${tools.map(([key, icon, title, description]) => `<a href="#/admin/${school.id}/${key}" data-admin-topic="${key}"><span class="admin-icon" aria-hidden="true">${icon}</span><strong>${title}</strong><span>${description}</span></a>`).join("")}</div>`;
     }
     // Renderiza o conteúdo específico da área administrativa escolhida.
     // Chama a função de interface vinculada à seção atual do painel.
-    if (panel === "ranking") content = renderAdminRanking(school);
+    if (panel === "ranking" || panel === "ranking-subjects") content = renderAdminSubjects(school, selectedSubjectId);
+    if (panel === "ranking-grades") content = renderAdminGrades(school, selectedSubjectId);
     if (panel === "member-management") content = renderAdminMemberManagement(school);
     if (panel === "members") content = renderAdminMembers(school);
     if (panel === "events") content = renderAdminEvents(school);
@@ -859,29 +863,34 @@
     shell(`<main class="main admin-main"><div class="page-heading admin-page-heading"><div class="row"><span class="admin-crown" aria-hidden="true">♛</span><div><h1>Painel Administrativo</h1><p class="muted">${esc(school.name)} · gerencie sua sala e personalize a escola</p></div></div><select class="input" style="max-width:280px" data-action="admin-school" aria-label="Selecionar escola administrada">${schools.map(item => `<option value="${item.id}" ${item.id === school.id ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select></div>${panel === "overview" ? "" : `<nav class="subnav">${links}</nav>`}<section class="stack">${content}</section></main>`);
   }
   // Renderiza as categorias editáveis e as tabelas de notas por disciplina.
-  function renderAdminRanking(school) {
+  function renderAdminSubjects(school, selectedSubjectId) {
     const ranking = rankingConfigFor(school);
+    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaId: area.id, areaName: area.name })));
+    const selected = subjects.find(subject => subject.id === selectedSubjectId) || subjects[0];
+    const subjectCount = subjects.length;
+    const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
+    const selectedForm = selected ? `<form data-form="subject-config" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}" class="card card-pad">
+      <div class="ranking-config-heading"><div><h2>Editar matéria selecionada</h2><p class="muted small">${esc(selected.areaName)}</p></div><span class="pill">Nota máxima: ${Number(selected.max)}</span></div>
+      <div class="form-grid" style="margin-top:16px"><div class="field"><label>Nome da matéria</label><input name="subjectName" value="${esc(selected.name)}" maxlength="70" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="${Number(selected.max) || 10}" required></div></div>
+      <div class="inline-actions"><button class="button" type="submit">Salvar matéria</button><button class="button danger" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}">Remover matéria</button></div>
+    </form>` : `<div class="card card-pad empty"><strong>Nenhuma matéria cadastrada.</strong>Adicione uma disciplina a uma área abaixo.</div>`;
+    const addSubjectForm = `<form data-form="subject-add" data-id="${school.id}" class="card card-pad"><h3>Adicionar matéria</h3><div class="form-grid"><div class="field"><label>Área</label><select name="areaId">${ranking.areas.map(area => `<option value="${esc(area.id)}">${esc(area.name)}</option>`).join("")}</select></div><div class="field"><label>Nome da matéria</label><input name="subjectName" maxlength="70" placeholder="Ex.: Português" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="10" required></div></div><button class="button" type="submit">Adicionar matéria</button></form>`;
+    return `<section class="stack"><div class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar matérias</h2><p class="muted small">Escolha uma matéria para editar, alterar sua nota máxima ou removê-la.</p></div><span class="pill">${subjectCount} matérias</span></div>
+      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-subjects">${subjectOptions}</select></div>` : ""}
+      <form data-form="ranking-scale" data-id="${school.id}" class="row between" style="margin-top:10px"><div class="field" style="max-width:320px;margin:0"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" min="1" max="1000" step="any" value="${Number(ranking.scaleMax || 10)}" required></div><button class="button secondary" type="submit">Salvar escala</button></form>
+    </div>${selectedForm}${addSubjectForm}</section>`;
+  }
+  function renderAdminGrades(school, selectedSubjectId) {
+    const ranking = rankingConfigFor(school);
+    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaName: area.name })));
+    const selected = subjects.find(subject => subject.id === selectedSubjectId) || subjects[0];
     const members = school.memberIds.map(userId => db.users.find(user => user.id === userId)).filter(Boolean);
-    const subjectCount = ranking.areas.reduce((count, area) => count + area.subjects.length, 0);
-    const areaSettings = ranking.areas.map(area => `<article class="card card-pad ranking-area-config">
-      <div class="row between"><div><h3>${esc(area.name)}</h3><p class="muted small">Disciplinas desta área e suas notas máximas.</p></div><button class="button secondary" type="button" data-action="subject-add" data-id="${school.id}" data-area="${esc(area.id)}">＋ Adicionar disciplina</button></div>
-      <div class="stack">${area.subjects.length ? area.subjects.map(subject => `<div class="form-grid subject-config-row" data-area="${esc(area.id)}" data-subject="${esc(subject.id)}">
-        <div class="field"><label>Disciplina</label><input name="subjectName" value="${esc(subject.name)}" maxlength="70" required></div>
-        <div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="${Number(subject.max) || 10}" required></div>
-        <button class="button ghost" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(area.id)}" data-subject="${esc(subject.id)}">Remover disciplina</button>
-      </div>`).join("") : `<p class="muted small">Nenhuma disciplina nesta área.</p>`}</div>
-    </article>`).join("");
-    const gradeAreas = ranking.areas.map(area => area.subjects.length ? `<section class="stack">
-      <h3>${esc(area.name)}</h3><div class="table-wrap"><table><thead><tr><th>Estudante</th>${area.subjects.map(subject => `<th>${esc(subject.name)}<br><span class="muted">0–${Number(subject.max)}</span></th>`).join("")}</tr></thead>
-      <tbody>${members.map(member => `<tr><td>${esc(member.name)}</td>${area.subjects.map(subject => `<td><input class="input grade-input" style="min-width:88px;padding:8px" name="${esc(member.id)}:${esc(subject.id)}" type="number" min="0" max="${Number(subject.max)}" step="any" value="${school.grades?.[member.id]?.[subject.id] ?? ""}" aria-label="Nota de ${esc(member.name)} em ${esc(subject.name)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    </section>` : "").join("");
-    return `<section class="card card-pad ranking-config-card"><div class="ranking-config-heading"><div><h2>Configurar Ranking</h2><p class="muted small">Organize as disciplinas nas áreas e defina suas notas máximas. A nota geral é a média das notas normalizadas.</p></div><span class="pill">${subjectCount} disciplinas</span></div>
-      <form data-form="ranking-config" data-id="${school.id}"><div class="field" style="max-width:320px"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" min="1" max="1000" step="any" value="${Number(ranking.scaleMax || 10)}" required></div>
-        <div class="stack">${areaSettings}</div><button class="button" type="submit" style="margin-top:18px">Salvar áreas e disciplinas</button>
-      </form></section>
-      <section class="card card-pad"><h2>Registrar notas por disciplina</h2><p class="muted small">Somente administradores podem lançar ou editar notas. Notas em branco não entram no cálculo.</p>
-        ${members.length && subjectCount ? `<form data-form="grades" data-id="${school.id}" class="stack">${gradeAreas}<button class="button" type="submit">Salvar notas</button></form>` : `<div class="empty"><strong>${members.length ? "Adicione disciplinas para registrar as notas." : "Esta escola ainda não tem membros."}</strong></div>`}
-      </section>`;
+    const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
+    const gradeTable = selected ? `<form data-form="grades" data-id="${school.id}" class="stack"><div class="table-wrap"><table><thead><tr><th>Estudante</th><th>${esc(selected.name)} · 0–${Number(selected.max)}</th></tr></thead><tbody>${members.map(member => `<tr><td>${esc(member.name)}</td><td><input class="input grade-input" style="max-width:140px;padding:8px" name="${esc(member.id)}:${esc(selected.id)}" type="number" min="0" max="${Number(selected.max)}" step="any" value="${school.grades?.[member.id]?.[selected.id] ?? ""}" aria-label="Nota de ${esc(member.name)} em ${esc(selected.name)}"></td></tr>`).join("")}</tbody></table></div><button class="button" type="submit">Salvar notas desta matéria</button></form>` : `<div class="empty"><strong>Nenhuma matéria disponível.</strong>Cadastre uma matéria antes de lançar notas.</div>`;
+    return `<section class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar notas</h2><p class="muted small">Selecione uma matéria e lance ou edite as notas dos alunos.</p></div><span class="pill">${subjects.length} matérias</span></div>
+      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-grades">${subjectOptions}</select></div>` : ""}
+      ${members.length ? gradeTable : `<div class="empty"><strong>Esta escola ainda não tem membros.</strong></div>`}
+    </section>`;
   }
   // Lista administradores atribuídos e solicitações de entrada pendentes.
   function renderAdminMembers(school) {
@@ -1328,6 +1337,48 @@
       return;
     }
     // Salva a escala, as áreas e as disciplinas editáveis do ranking.
+    if (kind === "ranking-scale") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem configurar o ranking.", "error");
+      const ranking = rankingConfigFor(school);
+      const scaleMax = Number(fields.scaleMax);
+      if (!Number.isFinite(scaleMax) || scaleMax < 1 || scaleMax > 1000) return notify("Informe uma escala geral entre 1 e 1000.", "error");
+      school.ranking = { ...ranking, scaleMax };
+      if (saveDB()) { notify("Escala da nota geral salva.", "success"); render(); }
+      return;
+    }
+    if (kind === "subject-config") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem editar matérias.", "error");
+      const ranking = rankingConfigFor(school);
+      const area = ranking.areas.find(item => item.id === form.dataset.area);
+      const subject = area?.subjects.find(item => item.id === form.dataset.subject);
+      const subjectName = fields.subjectName.trim();
+      const subjectMax = Number(fields.subjectMax);
+      if (!subject || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise o nome e a nota máxima da matéria.", "error");
+      subject.name = subjectName;
+      subject.max = subjectMax;
+      school.ranking = ranking;
+      if (saveDB()) { notify("Matéria atualizada.", "success"); render(); }
+      return;
+    }
+    if (kind === "subject-add") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem adicionar matérias.", "error");
+      const ranking = rankingConfigFor(school);
+      const area = ranking.areas.find(item => item.id === fields.areaId);
+      const subjectName = fields.subjectName.trim();
+      const subjectMax = Number(fields.subjectMax);
+      if (!area || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise a área, o nome e a nota máxima da matéria.", "error");
+      const subject = { id: id(), name: subjectName, max: subjectMax };
+      area.subjects.push(subject);
+      school.ranking = ranking;
+      if (saveDB()) {
+        notify("Matéria adicionada.", "success");
+        setRoute(`/admin/${school.id}/ranking-subjects/${encodeURIComponent(subject.id)}`);
+      }
+      return;
+    }
     if (kind === "ranking-config") {
       const school = getSchool(form.dataset.id);
       if (!canAdmin(school)) return notify("Somente administradores podem configurar o ranking.", "error");
@@ -1546,6 +1597,7 @@
       }
       currentTheme = nextTheme;
       document.documentElement.dataset.theme = currentTheme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "light" ? "#f7f8fc" : "#0b0920");
       const label = currentTheme === "dark" ? "Claro" : "Escuro";
       target.innerHTML = `<span aria-hidden="true">${currentTheme === "dark" ? "☼" : "☾"}</span><span>${label}</span>`;
       target.setAttribute("aria-label", `Mudar para tema ${label.toLowerCase()}`);
@@ -1955,6 +2007,9 @@
   async function onChange(event) {
     // Guarda o seletor ou campo de arquivo que acabou de mudar.
     const target = event.target;
+    if (target.dataset.action === "ranking-subject-select") {
+      return setRoute(`/admin/${target.dataset.school}/${target.dataset.panel}/${encodeURIComponent(target.value)}`);
+    }
     // Abre a visão geral da escola selecionada no painel administrativo.
     if (target.dataset.action === "admin-school") return setRoute(`/admin/${target.value}/overview`);
     // Mostra ou oculta o campo de senha conforme a escola esteja privada ou aberta.

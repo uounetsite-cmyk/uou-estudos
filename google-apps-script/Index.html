@@ -24,9 +24,9 @@
   --profile-preview-bg: linear-gradient(145deg, #211b4b, #0d0b24);
   --page-image-overlay: rgba(11, 9, 32, .76);
   --school-image-overlay: rgba(11, 9, 32, .62);
-  --purple: #7567f8;
-  --purple-hover: #6658e8;
-  --purple-light: #a99eff;
+  --purple: #7e91ad;
+  --purple-hover: #6d819f;
+  --purple-light: #9dadc4;
   --text: #f5f3ff;
   --muted: #a7a2bc;
   --border: rgba(169, 158, 255, .16);
@@ -51,25 +51,28 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f5fa;
+  --purple: #20222a;
+  --purple-hover: #111217;
+  --purple-light: #20222a;
+  --bg: #f7f8fc;
   --surface: #ffffff;
-  --surface-raised: #f0f1f7;
-  --surface-hover: #e7e9f2;
+  --surface-raised: #edf0f7;
+  --surface-hover: #e3e7f1;
   --input-bg: #ffffff;
-  --topbar-bg: rgba(255, 255, 255, .94);
-  --avatar-bg: #e9e9f4;
-  --media-bg: #e8eaf1;
-  --cover-bg: linear-gradient(135deg, #e5e3f5, #f3f4fa);
-  --school-banner-bg: linear-gradient(115deg, #e5e2f5, #f7f7fb 65%, #e8eaf3);
-  --profile-preview-bg: linear-gradient(145deg, #e7e5f5, #f2f3f8);
-  --page-image-overlay: rgba(243, 245, 250, .78);
-  --school-image-overlay: rgba(243, 245, 250, .68);
-  --purple: #5e4dc9;
-  --purple-hover: #5142b7;
-  --purple-light: #5142b7;
-  --text: #242338;
-  --muted: #626477;
-  --border: rgba(36, 35, 56, .14);
+  --topbar-bg: rgba(255, 255, 255, .97);
+  --avatar-bg: #e5e8f2;
+  --media-bg: #eef1f7;
+  --cover-bg: linear-gradient(135deg, #e2e0f7, #f5f6fb);
+  --school-banner-bg: linear-gradient(115deg, #e5e2f7, #f9fafc 65%, #edf0f7);
+  --profile-preview-bg: linear-gradient(145deg, #e4e2f5, #f4f5f9);
+  --page-image-overlay: rgba(247, 248, 252, .48);
+  --school-image-overlay: rgba(247, 248, 252, .42);
+  --purple: #71839d;
+  --purple-hover: #627691;
+  --purple-light: #627691;
+  --text: #17182a;
+  --muted: #565b70;
+  --border: rgba(23, 24, 42, .18);
   --success: #247650;
   --danger: #a33449;
   --warning-bg: #fff7e6;
@@ -85,6 +88,101 @@
   --rank-second-text: #535467;
   --rank-third-text: #80530b;
   --modal-shadow: 0 24px 80px rgba(25, 28, 48, .2);
+}
+
+/* Reforça o contraste e a nitidez dos elementos no modo claro. */
+[data-theme="light"] .card,
+[data-theme="light"] .auth-card,
+[data-theme="light"] .modal,
+[data-theme="light"] .ranking-table,
+[data-theme="light"] .admin-page-heading,
+[data-theme="light"] .profile-sidebar,
+[data-theme="light"] .metric {
+  border-color: rgba(23, 24, 42, .22);
+  box-shadow: 0 8px 24px rgba(40, 44, 78, .07);
+}
+
+[data-theme="light"] .field input,
+[data-theme="light"] .field textarea,
+[data-theme="light"] .field select,
+[data-theme="light"] .input,
+[data-theme="light"] .search input,
+[data-theme="light"] .compose-trigger {
+  border-color: rgba(23, 24, 42, .24);
+}
+
+[data-theme="light"] .muted,
+[data-theme="light"] .field label,
+[data-theme="light"] .label,
+[data-theme="light"] .post-actions button,
+[data-theme="light"] .nav a,
+[data-theme="light"] .nav button,
+[data-theme="light"] th {
+  color: #55596b;
+}
+
+[data-theme="light"] .pill,
+[data-theme="light"] .ranking-title .pill,
+[data-theme="light"] .ranking-area-tabs + .ranking-layout .pill,
+[data-theme="light"] .admin-summary .pill {
+  color: #000000;
+  border-color: #20222a;
+  font-weight: 750;
+}
+
+[data-theme="light"] .admin-grid a {
+  border-color: #20222a;
+  box-shadow: 0 8px 20px rgba(40, 44, 78, .10);
+}
+
+[data-theme="light"] .admin-grid strong,
+[data-theme="light"] .subnav a {
+  color: #111217;
+}
+
+[data-theme="light"] .admin-grid a[data-admin-topic="member-management"] strong,
+[data-theme="light"] .admin-grid a[data-admin-topic="events"] strong,
+[data-theme="light"] .admin-grid a[data-admin-topic="files"] strong {
+  color: #000000;
+}
+
+[data-theme="light"] .admin-grid a[data-admin-topic="member-management"],
+[data-theme="light"] .admin-grid a[data-admin-topic="events"],
+[data-theme="light"] .admin-grid a[data-admin-topic="files"] {
+  border-color: #000000;
+}
+
+[data-theme="light"] .admin-grid span {
+  color: #55596b;
+}
+
+[data-theme="light"] .subnav a {
+  border-color: #20222a;
+  background: #ffffff;
+}
+
+[data-theme="light"] .subnav a.active,
+[data-theme="light"] .subnav a.active:hover {
+  border-color: #111217;
+  background: #111217;
+  color: #ffffff;
+}
+
+[data-theme="light"] .school-tabs a {
+  color: #111217;
+  font-weight: 750;
+}
+
+[data-theme="light"] .school-tabs a.active,
+[data-theme="light"] .school-tabs a:hover {
+  border: 1px solid #111217;
+  background: #111217;
+  color: #ffffff;
+}
+
+[data-theme="light"] .modal-backdrop {
+  background: rgba(49, 53, 82, .28);
+  backdrop-filter: blur(2px);
 }
 
 /* Mantém padding e bordas dentro do tamanho calculado de cada elemento, em todo o site. */
@@ -212,7 +310,7 @@ h3 { font-size: 16px; }
 /* Faz campos marcados ocuparem todas as colunas do formulário. */
 .form-grid .span-2 { grid-column: 1 / -1; }
 /* Formata mensagens informativas em formulários e páginas. */
-.notice { padding: 12px 14px; border: 1px solid rgba(169,158,255,.2); border-radius: 11px; background: rgba(117,103,248,.09); color: var(--muted); font-size: 13px; line-height: 1.55; }
+.notice { padding: 12px 14px; border: 1px solid rgba(126,145,173,.28); border-radius: 11px; background: rgba(126,145,173,.10); color: var(--muted); font-size: 13px; line-height: 1.55; }
 /* Destaca trechos de código dentro de avisos. */
 .notice code { color: var(--purple-light); }
 /* Identifica avisos de atenção em configurações e segurança. */
@@ -300,7 +398,7 @@ h3 { font-size: 16px; }
 /* Desenha o ícone de destaque no topo da listagem de escolas. */
 .schools-hero-icon {
   display: grid; width: 76px; height: 76px; flex: 0 0 auto; place-items: center; border-radius: 18px;
-  background: rgba(117,103,248,.17); color: var(--purple-light); font-size: 45px;
+  background: rgba(126,145,173,.18); color: var(--purple-light); font-size: 45px;
 }
 /* Faz o texto do destaque da listagem de escolas usar o espaço restante. */
 .schools-hero-copy { flex: 1; }
@@ -380,7 +478,7 @@ h3 { font-size: 16px; }
 /* Cria o marcador visual da colocação de cada participante no ranking. */
 .rank-badge { display: inline-grid; min-width: 26px; height: 26px; place-items: center; border-radius: 8px; background: var(--surface-raised); color: var(--muted); font-weight: 700; }
 /* Realça a primeira colocação na tabela de ranking. */
-.rank-badge.rank-1 { background: rgba(117,103,248,.24); color: var(--rank-first-text); }
+.rank-badge.rank-1 { background: rgba(126,145,173,.24); color: var(--rank-first-text); }
 /* Diferencia a segunda colocação na tabela de ranking. */
 .rank-badge.rank-2 { color: var(--rank-second-text); }
 /* Diferencia a terceira colocação na tabela de ranking. */
@@ -401,7 +499,7 @@ h3 { font-size: 16px; }
 /* Formata cada opção de cálculo na configuração administrativa do ranking. */
 .calculation-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--input-bg); cursor: pointer; }
 /* Destaca o método de cálculo selecionado na configuração do ranking. */
-.calculation-option:has(input:checked) { border-color: rgba(117,103,248,.7); background: rgba(117,103,248,.1); }
+.calculation-option:has(input:checked) { border-color: rgba(126,145,173,.72); background: rgba(126,145,173,.11); }
 /* Aplica a cor do tema aos seletores de método de cálculo do ranking. */
 .calculation-option input { margin-top: 3px; accent-color: var(--purple); }
 /* Empilha o nome e a descrição de cada método de cálculo. */
@@ -445,13 +543,13 @@ h3 { font-size: 16px; }
 /* Organiza atalhos do painel administrativo em quatro colunas. */
 .admin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 /* Formata cartões de acesso às áreas do painel administrativo. */
-.admin-grid a { min-height: 115px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.admin-grid a { min-height: 115px; padding: 18px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); transition: border-color .15s, background .15s, transform .15s; }
 /* Realça atalhos do painel administrativo quando estão sob o ponteiro. */
-.admin-grid a:hover { border-color: var(--purple); background: var(--surface-raised); }
+.admin-grid a:hover { border-color: var(--purple); background: var(--surface-raised); transform: translateY(-2px); }
 /* Exibe o título do atalho administrativo em uma linha própria. */
-.admin-grid strong { display: block; margin: 8px 0 5px; }
+.admin-grid strong { display: block; margin: 8px 0 5px; color: var(--text); font-size: 15px; font-weight: 800; }
 /* Formata a descrição auxiliar dos atalhos do painel administrativo. */
-.admin-grid span { color: var(--muted); font-size: 12px; }
+.admin-grid span { color: var(--muted); font-size: 12px; font-weight: 550; }
 /* Limita a largura do conteúdo do painel administrativo. */
 .admin-main { max-width: 1080px; }
 /* Destaca o cabeçalho do painel administrativo e sua escola selecionada. */
@@ -467,7 +565,7 @@ h3 { font-size: 16px; }
 /* Organiza os indicadores-resumo do painel administrativo. */
 .admin-summary { display: flex; gap: 8px; margin-bottom: 14px; }
 /* Formata ícones usados nos cartões do painel administrativo. */
-.admin-icon { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 12px; background: rgba(117,103,248,.14); color: var(--purple-light) !important; font-size: 24px !important; }
+.admin-icon { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 12px; background: rgba(126,145,173,.16); color: var(--purple-light) !important; font-size: 24px !important; }
 /* Mantém legível o texto dos controles de configuração da escola. */
 .settings-toggle { color: var(--text) !important; }
 /* Aplica a cor do tema ao seletor de configurações da escola. */
@@ -475,9 +573,10 @@ h3 { font-size: 16px; }
 /* Organiza as abas internas do painel administrativo. */
 .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
 /* Formata os links de navegação do painel administrativo. */
-.subnav a { padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 13px; }
+.subnav a { padding: 9px 12px; border: 2px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 750; }
+.subnav a:hover { border-color: var(--purple); background: var(--surface-raised); color: var(--text); }
 /* Destaca a seção ativa nas abas do painel administrativo. */
-.subnav a.active { background: var(--surface-raised); color: var(--text); }
+.subnav a.active { border-color: var(--purple); background: var(--purple); color: #fff; box-shadow: 0 5px 14px rgba(85, 105, 135, .22); }
 /* Permite rolagem horizontal em tabelas largas, como notas e membros. */
 .table-wrap { overflow-x: auto; }
 /* Define largura e espaçamento base das tabelas do site. */
@@ -809,6 +908,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
   // Mantém o tema escolhido e inicia no modo escuro quando ainda não há preferência.
   let currentTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = currentTheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "light" ? "#f7f8fc" : "#0b0920");
   // Limite de tamanho de arquivos anexados (500 KB).
   const MAX_UPLOAD_BYTES = 500 * 1024;
   // Elemento da página onde são montadas as telas e a navegação principal.
@@ -1169,7 +1269,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       return parts[1] === "new" ? renderSchoolCreate() : renderSchools();
     }
     if (parts[0] === "school") return renderSchool(parts[1], parts[2] || "ranking", parts[3] || "geral");
-    if (parts[0] === "admin") return renderAdmin(parts[1], parts[2] || "overview");
+    if (parts[0] === "admin") return renderAdmin(parts[1], parts[2] || "overview", parts[3]);
     if (parts[0] === "students") return renderStudentSearchPage();
     if (parts[0] === "post") return renderSharedPost(parts[1]);
     if (parts[0] === "profile") return renderProfile();
@@ -1586,7 +1686,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
   }
 
   // Monta o painel administrativo da escola e seleciona a seção solicitada.
-  function renderAdmin(schoolId, panel) {
+  function renderAdmin(schoolId, panel, selectedSubjectId) {
     // Recupera a conta atual para verificar permissões de administração.
     const user = currentUser();
     // Limita a lista de escolas às administradas pela conta autenticada.
@@ -1604,11 +1704,12 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
     // Redireciona para uma escola autorizada se a selecionada não existir ou não pertencer ao usuário.
     if (!school || !canAdmin(school, user)) return setRoute(`/admin/${schools[0].id}/overview`);
     // Lista as áreas válidas do painel e volta à visão geral para uma rota desconhecida.
-    const panels = ["overview", "ranking", "member-management", "members", "events", "files", "about", "settings", "security"];
+    const panels = ["overview", "ranking-subjects", "ranking-grades", "member-management", "members", "events", "files", "about", "settings", "security"];
+    if (panel === "ranking") panel = "ranking-subjects";
     // Substitui por "overview" qualquer nome de painel que não seja reconhecido.
     if (!panels.includes(panel)) panel = "overview";
     // Relaciona as chaves internas de cada painel com o rótulo que aparece na navegação.
-    const panelLabels = { overview: "Visão geral", ranking: "Configurar ranking", "member-management": "Gerenciar membros", members: "Acessos", events: "Gerenciar eventos", files: "Gerenciar arquivos", about: "Editar sobre", settings: "Editar sala", security: "Segurança" };
+    const panelLabels = { overview: "Visão geral", "ranking-subjects": "Gerenciar matérias", "ranking-grades": "Gerenciar notas", "member-management": "Gerenciar membros", members: "Acessos", events: "Gerenciar eventos", files: "Gerenciar arquivos", about: "Editar sobre", settings: "Editar sala", security: "Segurança" };
     // Cria os links das seções administrativas com destaque para a seção atual.
     const links = panels.map(key => `<a class="${key === panel ? "active" : ""}" href="#/admin/${school.id}/${key}">${panelLabels[key]}</a>`).join("");
     let content = "";
@@ -1616,7 +1717,8 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
     if (panel === "overview") {
       // Define as áreas, ícones e descrições dos atalhos da tela inicial administrativa.
       const tools = [
-        ["ranking", "♛", "Configurar Ranking", "Defina cálculo e registre notas."],
+        ["ranking-subjects", "♛", "Gerenciar matérias", "Organize áreas, disciplinas e notas máximas."],
+        ["ranking-grades", "▤", "Gerenciar notas", "Escolha uma matéria e lance as notas dos alunos."],
         ["member-management", "♙", "Gerenciar membros", "Edite perfis e preferências ou retire membros da sala."],
         ["settings", "⌂", "Editar sala", "Gerencie alunos, avaliações e configurações da sala."],
         ["members", "♙", "Acessos", "Atribua administradores e analise solicitações."],
@@ -1626,11 +1728,12 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
         ["security", "⬡", "Segurança", "Defina acesso e revise denúncias."]
       ];
       // Mostra contadores da escola e cartões que abrem cada ferramenta do painel.
-      content = `<div class="admin-summary"><span class="pill">${school.memberIds.length} membros</span><span class="pill">${school.events.length} eventos</span><span class="pill">${school.files.length} arquivos</span></div><div class="admin-grid">${tools.map(([key, icon, title, description]) => `<a href="#/admin/${school.id}/${key}"><span class="admin-icon" aria-hidden="true">${icon}</span><strong>${title}</strong><span>${description}</span></a>`).join("")}</div>`;
+      content = `<div class="admin-summary"><span class="pill">${school.memberIds.length} membros</span><span class="pill">${school.events.length} eventos</span><span class="pill">${school.files.length} arquivos</span></div><div class="admin-grid">${tools.map(([key, icon, title, description]) => `<a href="#/admin/${school.id}/${key}" data-admin-topic="${key}"><span class="admin-icon" aria-hidden="true">${icon}</span><strong>${title}</strong><span>${description}</span></a>`).join("")}</div>`;
     }
     // Renderiza o conteúdo específico da área administrativa escolhida.
     // Chama a função de interface vinculada à seção atual do painel.
-    if (panel === "ranking") content = renderAdminRanking(school);
+    if (panel === "ranking-subjects") content = renderAdminSubjects(school, selectedSubjectId);
+    if (panel === "ranking-grades") content = renderAdminGrades(school, selectedSubjectId);
     if (panel === "member-management") content = renderAdminMemberManagement(school);
     if (panel === "members") content = renderAdminMembers(school);
     if (panel === "events") content = renderAdminEvents(school);
@@ -1642,29 +1745,34 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
     shell(`<main class="main admin-main"><div class="page-heading admin-page-heading"><div class="row"><span class="admin-crown" aria-hidden="true">♛</span><div><h1>Painel Administrativo</h1><p class="muted">${esc(school.name)} · gerencie sua sala e personalize a escola</p></div></div><select class="input" style="max-width:280px" data-action="admin-school" aria-label="Selecionar escola administrada">${schools.map(item => `<option value="${item.id}" ${item.id === school.id ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select></div>${panel === "overview" ? "" : `<nav class="subnav">${links}</nav>`}<section class="stack">${content}</section></main>`);
   }
   // Renderiza as categorias editáveis e as tabelas de notas por disciplina.
-  function renderAdminRanking(school) {
+  function renderAdminSubjects(school, selectedSubjectId) {
     const ranking = rankingConfigFor(school);
+    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaId: area.id, areaName: area.name })));
+    const selected = subjects.find(subject => subject.id === selectedSubjectId) || subjects[0];
+    const subjectCount = subjects.length;
+    const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
+    const selectedForm = selected ? `<form data-form="subject-config" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}" class="card card-pad">
+      <div class="ranking-config-heading"><div><h2>Editar matéria selecionada</h2><p class="muted small">${esc(selected.areaName)}</p></div><span class="pill">Nota máxima: ${Number(selected.max)}</span></div>
+      <div class="form-grid" style="margin-top:16px"><div class="field"><label>Nome da matéria</label><input name="subjectName" value="${esc(selected.name)}" maxlength="70" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="${Number(selected.max) || 10}" required></div></div>
+      <div class="inline-actions"><button class="button" type="submit">Salvar matéria</button><button class="button danger" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}">Remover matéria</button></div>
+    </form>` : `<div class="card card-pad empty"><strong>Nenhuma matéria cadastrada.</strong>Adicione uma disciplina a uma área abaixo.</div>`;
+    const addSubjectForm = `<form data-form="subject-add" data-id="${school.id}" class="card card-pad"><h3>Adicionar matéria</h3><div class="form-grid"><div class="field"><label>Área</label><select name="areaId">${ranking.areas.map(area => `<option value="${esc(area.id)}">${esc(area.name)}</option>`).join("")}</select></div><div class="field"><label>Nome da matéria</label><input name="subjectName" maxlength="70" placeholder="Ex.: Português" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="10" required></div></div><button class="button" type="submit">Adicionar matéria</button></form>`;
+    return `<section class="stack"><div class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar matérias</h2><p class="muted small">Escolha uma matéria para editar, alterar sua nota máxima ou removê-la.</p></div><span class="pill">${subjectCount} matérias</span></div>
+      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-subjects">${subjectOptions}</select></div>` : ""}
+      <form data-form="ranking-scale" data-id="${school.id}" class="row between" style="margin-top:10px"><div class="field" style="max-width:320px;margin:0"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" min="1" max="1000" step="any" value="${Number(ranking.scaleMax || 10)}" required></div><button class="button secondary" type="submit">Salvar escala</button></form>
+    </div>${selectedForm}${addSubjectForm}</section>`;
+  }
+  function renderAdminGrades(school, selectedSubjectId) {
+    const ranking = rankingConfigFor(school);
+    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaName: area.name })));
+    const selected = subjects.find(subject => subject.id === selectedSubjectId) || subjects[0];
     const members = school.memberIds.map(userId => db.users.find(user => user.id === userId)).filter(Boolean);
-    const subjectCount = ranking.areas.reduce((count, area) => count + area.subjects.length, 0);
-    const areaSettings = ranking.areas.map(area => `<article class="card card-pad ranking-area-config">
-      <div class="row between"><div><h3>${esc(area.name)}</h3><p class="muted small">Disciplinas desta área e suas notas máximas.</p></div><button class="button secondary" type="button" data-action="subject-add" data-id="${school.id}" data-area="${esc(area.id)}">＋ Adicionar disciplina</button></div>
-      <div class="stack">${area.subjects.length ? area.subjects.map(subject => `<div class="form-grid subject-config-row" data-area="${esc(area.id)}" data-subject="${esc(subject.id)}">
-        <div class="field"><label>Disciplina</label><input name="subjectName" value="${esc(subject.name)}" maxlength="70" required></div>
-        <div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="${Number(subject.max) || 10}" required></div>
-        <button class="button ghost" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(area.id)}" data-subject="${esc(subject.id)}">Remover disciplina</button>
-      </div>`).join("") : `<p class="muted small">Nenhuma disciplina nesta área.</p>`}</div>
-    </article>`).join("");
-    const gradeAreas = ranking.areas.map(area => area.subjects.length ? `<section class="stack">
-      <h3>${esc(area.name)}</h3><div class="table-wrap"><table><thead><tr><th>Estudante</th>${area.subjects.map(subject => `<th>${esc(subject.name)}<br><span class="muted">0–${Number(subject.max)}</span></th>`).join("")}</tr></thead>
-      <tbody>${members.map(member => `<tr><td>${esc(member.name)}</td>${area.subjects.map(subject => `<td><input class="input grade-input" style="min-width:88px;padding:8px" name="${esc(member.id)}:${esc(subject.id)}" type="number" min="0" max="${Number(subject.max)}" step="any" value="${school.grades?.[member.id]?.[subject.id] ?? ""}" aria-label="Nota de ${esc(member.name)} em ${esc(subject.name)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    </section>` : "").join("");
-    return `<section class="card card-pad ranking-config-card"><div class="ranking-config-heading"><div><h2>Configurar Ranking</h2><p class="muted small">Organize as disciplinas nas áreas e defina suas notas máximas. A nota geral é a média das notas normalizadas.</p></div><span class="pill">${subjectCount} disciplinas</span></div>
-      <form data-form="ranking-config" data-id="${school.id}"><div class="field" style="max-width:320px"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" min="1" max="1000" step="any" value="${Number(ranking.scaleMax || 10)}" required></div>
-        <div class="stack">${areaSettings}</div><button class="button" type="submit" style="margin-top:18px">Salvar áreas e disciplinas</button>
-      </form></section>
-      <section class="card card-pad"><h2>Registrar notas por disciplina</h2><p class="muted small">Somente administradores podem lançar ou editar notas. Notas em branco não entram no cálculo.</p>
-        ${members.length && subjectCount ? `<form data-form="grades" data-id="${school.id}" class="stack">${gradeAreas}<button class="button" type="submit">Salvar notas</button></form>` : `<div class="empty"><strong>${members.length ? "Adicione disciplinas para registrar as notas." : "Esta escola ainda não tem membros."}</strong></div>`}
-      </section>`;
+    const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
+    const gradeTable = selected ? `<form data-form="grades" data-id="${school.id}" class="stack"><div class="table-wrap"><table><thead><tr><th>Estudante</th><th>${esc(selected.name)} · 0–${Number(selected.max)}</th></tr></thead><tbody>${members.map(member => `<tr><td>${esc(member.name)}</td><td><input class="input grade-input" style="max-width:140px;padding:8px" name="${esc(member.id)}:${esc(selected.id)}" type="number" min="0" max="${Number(selected.max)}" step="any" value="${school.grades?.[member.id]?.[selected.id] ?? ""}" aria-label="Nota de ${esc(member.name)} em ${esc(selected.name)}"></td></tr>`).join("")}</tbody></table></div><button class="button" type="submit">Salvar notas desta matéria</button></form>` : `<div class="empty"><strong>Nenhuma matéria disponível.</strong>Cadastre uma matéria antes de lançar notas.</div>`;
+    return `<section class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar notas</h2><p class="muted small">Selecione uma matéria e lance ou edite as notas dos alunos.</p></div><span class="pill">${subjects.length} matérias</span></div>
+      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-grades">${subjectOptions}</select></div>` : ""}
+      ${members.length ? gradeTable : `<div class="empty"><strong>Esta escola ainda não tem membros.</strong></div>`}
+    </section>`;
   }
   // Lista administradores atribuídos e solicitações de entrada pendentes.
   function renderAdminMembers(school) {
@@ -2112,6 +2220,45 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       if (saveDB()) { notify("Situações salvas. Os alunos pendentes foram retirados do ranking.", "success"); render(); }
       return;
     }
+    if (kind === "ranking-scale") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem configurar o ranking.", "error");
+      const ranking = rankingConfigFor(school);
+      const scaleMax = Number(fields.scaleMax);
+      if (!Number.isFinite(scaleMax) || scaleMax < 1 || scaleMax > 1000) return notify("Informe uma escala geral entre 1 e 1000.", "error");
+      school.ranking = { ...ranking, scaleMax };
+      if (saveDB()) { notify("Escala da nota geral salva.", "success"); render(); }
+      return;
+    }
+    if (kind === "subject-config") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem editar matérias.", "error");
+      const ranking = rankingConfigFor(school);
+      const area = ranking.areas.find(item => item.id === form.dataset.area);
+      const subject = area?.subjects.find(item => item.id === form.dataset.subject);
+      const subjectName = fields.subjectName.trim();
+      const subjectMax = Number(fields.subjectMax);
+      if (!subject || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise o nome e a nota máxima da matéria.", "error");
+      subject.name = subjectName;
+      subject.max = subjectMax;
+      school.ranking = ranking;
+      if (saveDB()) { notify("Matéria atualizada.", "success"); render(); }
+      return;
+    }
+    if (kind === "subject-add") {
+      const school = getSchool(form.dataset.id);
+      if (!canAdmin(school)) return notify("Somente administradores podem adicionar matérias.", "error");
+      const ranking = rankingConfigFor(school);
+      const area = ranking.areas.find(item => item.id === fields.areaId);
+      const subjectName = fields.subjectName.trim();
+      const subjectMax = Number(fields.subjectMax);
+      if (!area || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise a área, o nome e a nota máxima da matéria.", "error");
+      const subject = { id: id(), name: subjectName, max: subjectMax };
+      area.subjects.push(subject);
+      school.ranking = ranking;
+      if (saveDB()) { notify("Matéria adicionada.", "success"); setRoute(`/admin/${school.id}/ranking-subjects/${encodeURIComponent(subject.id)}`); }
+      return;
+    }
     // Salva a escala, as áreas e as disciplinas editáveis do ranking.
     if (kind === "ranking-config") {
       const school = getSchool(form.dataset.id);
@@ -2331,6 +2478,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       }
       currentTheme = nextTheme;
       document.documentElement.dataset.theme = currentTheme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "light" ? "#f7f8fc" : "#0b0920");
       const label = currentTheme === "dark" ? "Claro" : "Escuro";
       target.innerHTML = `<span aria-hidden="true">${currentTheme === "dark" ? "☼" : "☾"}</span><span>${label}</span>`;
       target.setAttribute("aria-label", `Mudar para tema ${label.toLowerCase()}`);
@@ -2753,6 +2901,9 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
   async function onChange(event) {
     // Guarda o seletor ou campo de arquivo que acabou de mudar.
     const target = event.target;
+    if (target.dataset.action === "ranking-subject-select") {
+      return setRoute(`/admin/${target.dataset.school}/${target.dataset.panel}/${encodeURIComponent(target.value)}`);
+    }
     // Abre a visão geral da escola selecionada no painel administrativo.
     if (target.dataset.action === "admin-school") return setRoute(`/admin/${target.value}/overview`);
     // Mostra ou oculta o campo de senha conforme a escola esteja privada ou aberta.
