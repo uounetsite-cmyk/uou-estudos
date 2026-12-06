@@ -6,13 +6,14 @@
   --surface-raised: #171438;
   --surface-hover: #211c4a;
   --input-bg: #0c0a23;
-  --topbar-bg: rgba(11, 9, 32, .94);
+  --topbar-bg: rgba(10, 25, 40, .97);
   --avatar-bg: #27224e;
   --media-bg: #080719;
   --cover-bg: linear-gradient(135deg, #272058, #11102a);
   --school-banner-bg: linear-gradient(115deg, #251c61, #151337 65%, #24204a);
   --profile-preview-bg: linear-gradient(145deg, #211b4b, #0d0b24);
-  --page-image-overlay: rgba(11, 9, 32, .76);
+  --page-background-gradient: linear-gradient(120deg, rgba(23, 59, 99, .72) 0%, rgba(41, 72, 95, .72) 38%, rgba(75, 66, 75, .72) 56%, rgba(112, 64, 74, .72) 76%, rgba(116, 46, 63, .72) 100%);
+  --panel-border-gradient: linear-gradient(135deg, #2879b8, #ffffff 50%, #c9364b);
   --school-image-overlay: rgba(11, 9, 32, .62);
   --purple: #7e91ad;
   --purple-hover: #6d819f;
@@ -49,13 +50,14 @@
   --surface-raised: #edf0f7;
   --surface-hover: #e3e7f1;
   --input-bg: #ffffff;
-  --topbar-bg: rgba(255, 255, 255, .97);
+  --topbar-bg: rgba(10, 25, 40, .97);
   --avatar-bg: #e5e8f2;
   --media-bg: #eef1f7;
   --cover-bg: linear-gradient(135deg, #e2e0f7, #f5f6fb);
   --school-banner-bg: linear-gradient(115deg, #e5e2f7, #f9fafc 65%, #edf0f7);
   --profile-preview-bg: linear-gradient(145deg, #e4e2f5, #f4f5f9);
-  --page-image-overlay: rgba(247, 248, 252, .48);
+  --page-background-gradient: linear-gradient(120deg, rgba(220, 234, 248, .78) 0%, rgba(228, 235, 240, .78) 38%, rgba(236, 231, 233, .78) 56%, rgba(242, 227, 231, .78) 76%, rgba(243, 223, 227, .78) 100%);
+  --panel-border-gradient: linear-gradient(135deg, #2879b8, #ffffff 50%, #c9364b);
   --school-image-overlay: rgba(247, 248, 252, .42);
   --purple: #71839d;
   --purple-hover: #627691;
@@ -85,9 +87,14 @@
 /* Define fundo, cor de texto e largura mínima para todas as páginas. */
 body {
   margin: 0; min-width: 320px; background-color: var(--bg); color: var(--text);
-  background-image: linear-gradient(var(--page-image-overlay), var(--page-image-overlay)), url("Captura de tela 2026-12-02 1523590.png");
+  background-image: var(--page-background-gradient), url("Captura de tela 2026-12-02 1523590.png");
   background-size: cover; background-position: center; background-attachment: fixed;
   transition: background-color .2s, color .2s;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 1000; border: 3px solid transparent;
+  border-image: linear-gradient(135deg, #2879b8, #ffffff 50%, #c9364b) 1;
+  pointer-events: none;
 }
 /* Padroniza a tipografia de campos e botões em formulários e controles. */
 button, input, textarea, select { font: inherit; }
@@ -108,10 +115,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   min-height: 70px; padding: 10px max(24px, calc((100vw - 1200px) / 2));
   background: var(--topbar-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
 }
+.topbar::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: linear-gradient(90deg, #2879b8, #ffffff 50%, #c9364b); }
 /* Organiza o nome e a marca do UOU na barra superior. */
 .brand { display: flex; align-items: center; gap: 9px; min-width: 152px; font-size: 24px; font-weight: 850; letter-spacing: -.06em; }
 /* Estiliza o ícone da marca exibido na navegação e na autenticação. */
-.brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: white; background: var(--purple); font-size: 18px; }
+.brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(255,255,255,.75); border-radius: 11px; color: white; background: linear-gradient(135deg, #2879b8 0 43%, #ffffff 43% 57%, #c9364b 57% 100%); font-size: 18px; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.brand-name { color: transparent; background-image: linear-gradient(90deg, #2879b8 0%, #ffffff 50%, #c9364b 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-stroke: .45px rgba(18,30,44,.45); filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 /* Formata o subtítulo da marca na barra superior. */
 .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: 0; }
 /* Define o espaço e o posicionamento da busca na barra superior. */
@@ -137,6 +146,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav a, .nav button { padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
 /* Realça o link atual e os itens sob o cursor na navegação superior. */
 .nav a:hover, .nav a.active, .nav button:hover { color: var(--text); background: var(--surface-raised); }
+.topbar .nav a, .topbar .nav button { color: #e5edf5; font-weight: 650; }
+.topbar .nav a:hover, .topbar .nav a.active, .topbar .nav button:hover { color: #ffffff; background: rgba(40, 121, 184, .32); }
+.topbar .nav a.active { box-shadow: inset 0 -2px 0 #ffffff; }
+.topbar .brand small { color: #d3dee8; }
+.topbar .theme-toggle { color: #f3f6fa; border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.1); }
+.topbar .theme-toggle:hover { border-color: #ffffff; background: rgba(255,255,255,.18); }
 /* Mantém a troca de tema identificável e acessível na navegação. */
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 650; white-space: nowrap; }
 .nav .theme-toggle { padding: 8px 10px; border: 1px solid var(--border); }
@@ -166,7 +181,7 @@ h3 { font-size: 16px; }
 /* Reduz o tamanho de textos identificados como pequenos. */
 .small { font-size: 13px; }
 /* Define o visual padrão dos cartões em feed, perfis, escolas e configurações. */
-.card { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.card { border: 2px solid transparent; border-radius: 16px; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-border-gradient) border-box; }
 /* Adiciona espaçamento interno aos cartões que usam essa classe. */
 .card-pad { padding: 20px; }
 /* Define o estilo principal dos botões do site. */
@@ -404,7 +419,7 @@ h3 { font-size: 16px; }
 /* Formata a descrição auxiliar de cada método de cálculo do ranking. */
 .calculation-option small { color: var(--muted); font-size: 11px; line-height: 1.4; }
 /* Delimita o painel de escala e avaliações ausentes na configuração do ranking. */
-.ranking-config-side { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.ranking-config-side { padding: 14px; border: 2px solid transparent; border-radius: 12px; background: linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box, var(--panel-border-gradient) border-box; }
 /* Separa o cabeçalho das avaliações no painel administrativo do ranking. */
 .evaluations-heading { margin: 14px 0; padding-top: 17px; border-top: 1px solid var(--border); }
 /* Ajusta o espaçamento dos títulos e descrições do cabeçalho de avaliações. */
@@ -438,17 +453,17 @@ h3 { font-size: 16px; }
 /* Organiza atalhos do painel administrativo em quatro colunas. */
 .admin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 /* Formata cartões de acesso às áreas do painel administrativo. */
-.admin-grid a { min-height: 115px; padding: 18px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); transition: border-color .15s, background .15s, transform .15s; }
+.admin-grid a { min-height: 115px; padding: 18px; border: 2px solid transparent; border-radius: 14px; background: linear-gradient(#10283d, #10283d) padding-box, var(--panel-border-gradient) border-box; color: #e7eef5; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); transition: background .15s, transform .15s; }
 /* Realça atalhos do painel administrativo quando estão sob o ponteiro. */
-.admin-grid a:hover { border-color: var(--purple); background: var(--surface-raised); transform: translateY(-2px); }
+.admin-grid a:hover { background: linear-gradient(#183a54, #183a54) padding-box, var(--panel-border-gradient) border-box; transform: translateY(-2px); }
 /* Exibe o título do atalho administrativo em uma linha própria. */
-.admin-grid strong { display: block; margin: 8px 0 5px; color: var(--text); font-size: 15px; font-weight: 800; }
+.admin-grid strong { display: block; margin: 8px 0 5px; color: #a9d8ff; font-size: 15px; font-weight: 800; }
 /* Formata a descrição auxiliar dos atalhos do painel administrativo. */
-.admin-grid span { color: var(--muted); font-size: 12px; font-weight: 550; }
+.admin-grid span { color: #e7eef5; font-size: 12px; font-weight: 550; }
 /* Limita a largura do conteúdo do painel administrativo. */
 .admin-main { max-width: 1080px; }
 /* Destaca o cabeçalho do painel administrativo e sua escola selecionada. */
-.admin-page-heading { padding: 18px 20px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+.admin-page-heading { padding: 18px 20px; border: 2px solid transparent; border-radius: 15px; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-border-gradient) border-box; }
 /* Alinha ícone e identificação da escola no cabeçalho administrativo. */
 .admin-page-heading .row { gap: 14px; }
 /* Ajusta o tamanho do título do painel administrativo. */
@@ -511,7 +526,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
 /* Organiza indicadores numéricos do perfil em três colunas. */
 .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 /* Formata cada indicador numérico do perfil. */
-.metric { padding: 16px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.metric { padding: 16px; border: 2px solid transparent; border-radius: 13px; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-border-gradient) border-box; }
 /* Destaca o valor principal de cada indicador do perfil. */
 .metric strong { display: block; font-size: 24px; }
 /* Divide a página de perfil em barra lateral e conteúdo. */
@@ -600,29 +615,19 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
 }
 
 [data-theme="light"] .admin-grid a {
-  border-color: #20222a;
   box-shadow: 0 8px 20px rgba(40, 44, 78, .10);
 }
 
-[data-theme="light"] .admin-grid strong,
+[data-theme="light"] .admin-grid strong {
+  color: #a9d8ff;
+}
+
 [data-theme="light"] .subnav a {
   color: #111217;
 }
 
-[data-theme="light"] .admin-grid a[data-admin-topic="member-management"] strong,
-[data-theme="light"] .admin-grid a[data-admin-topic="events"] strong,
-[data-theme="light"] .admin-grid a[data-admin-topic="files"] strong {
-  color: #000000;
-}
-
-[data-theme="light"] .admin-grid a[data-admin-topic="member-management"],
-[data-theme="light"] .admin-grid a[data-admin-topic="events"],
-[data-theme="light"] .admin-grid a[data-admin-topic="files"] {
-  border-color: #000000;
-}
-
 [data-theme="light"] .admin-grid span {
-  color: #55596b;
+  color: #e7eef5;
 }
 
 [data-theme="light"] .subnav a {

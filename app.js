@@ -304,7 +304,7 @@
       <button type="button" data-action="logout" title="Sair">Sair</button>` : `${themeToggle()}<a href="#/login">Entrar</a><a href="#/register">Cadastrar</a>`;
     // Monta a barra visual e os controles de navegação adequados ao estado da conta.
     return `<header class="topbar">
-      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span>UOU<small>Uouestudos</small></span></a>
+      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span><span class="brand-name">UOU</span><small>Uouestudos</small></span></a>
       ${user ? `<div class="search global-search"><label><span class="search-icon" aria-hidden="true">⌕</span><input aria-label="Pesquisar alunos" placeholder="Pesquisar alunos..." value="${esc(studentSearch)}" data-action="global-search" autocomplete="off"></label><div class="global-search-results" id="global-search-results">${studentSearchOpen ? globalStudentSearchResults(studentSearch) : ""}</div></div>` : ""}
       <nav class="nav" aria-label="Navegação principal">${nav}</nav>
       ${user ? `<a class="account-link" href="#/profile">${avatar(user)}<span class="account-name">${esc(user.name)}</span></a>` : ""}
@@ -435,6 +435,9 @@
     return { status: "pending", schoolId: school.id, schoolName: school.name };
   }
 
+  function normalizeUsername(value) {
+    return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
   // Desenha o formulário de entrada ou cadastro conforme o modo recebido.
   function renderAuth(mode) {
     const userRegister = mode === "register";
@@ -448,19 +451,19 @@
     const subtitle = adminGate ? "Informe a palavra-chave para continuar." : adminRegister ? "Cadastre uma conta administrativa separada." : adminLogin ? "Entre com sua conta administrativa." : register ? "Crie seu perfil para começar." : "Entre para continuar para sua comunidade escolar.";
     const authTabs = `<nav class="auth-mode-tabs" aria-label="Tipo de acesso"><a class="${adminMode ? "" : "active"}" href="#/login">Usuário</a><a class="${adminMode ? "active" : ""}" href="#/admin-key">Administrador</a></nav>`;
     const identityFields = `<div class="field"><label for="name">Nome</label><input id="name" name="name" required maxlength="70" autocomplete="name"></div>
-      <div class="field"><label for="username">Nome de usuário</label><input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username"><small class="muted">Letras, números e _</small></div>
+      <div class="field"><label for="username">Nome de usuário</label><input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+( [A-Za-z0-9_]+)*" autocomplete="username"><small class="muted">Letras, números, _ e espaços entre palavras</small></div>
       <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="email"></div>`;
     const passwordField = `<div class="field"><div class="row between"><label for="password">Senha</label>${adminMode && !adminGate ? `<small class="muted">Obrigatório incluir “UOU”</small>` : ""}</div><input id="password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"></div>`;
     // Monta o formulário adequado e oculta a barra de navegação nesta tela pública.
     shell(`<main class="auth-wrap"><section class="auth-card card">
-      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span>UOU<small>Uouestudos</small></span></a>${themeToggle()}</div>
+      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span><span class="brand-name">UOU</span><small>Uouestudos</small></span></a>${themeToggle()}</div>
       ${authTabs}<h1>${title}</h1>
       <p class="muted">${subtitle}</p>
       ${authNotice()}
       <form data-form="${formKind}" class="stack" style="gap:0;margin-top:18px">
         ${adminGate ? `<div class="field"><label for="access-key">Palavra-chave</label><input id="access-key" name="accessKey" type="password" required autocomplete="off"></div>` :
           register ? `${identityFields}${passwordField}<div class="field"><label for="confirm">Confirmar senha</label><input id="confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password"></div>` :
-          `<div class="field"><label for="login">E-mail ou nome de usuário</label><input id="login" name="login" required autocomplete="username"></div>${passwordField}`}
+          `<div class="field"><label for="login">E-mail ou nome de usuário</label><input id="login" name="login" required autocomplete="username"><small class="muted">Se o usuário tiver mais de uma palavra, mantenha os espaços.</small></div>${passwordField}`}
         <button class="button" type="submit">${adminGate ? "Continuar" : register ? "Cadastrar" : "Entrar"}</button>
       </form>
       <p class="muted small" style="margin:18px 0 0">${adminGate ? `Acesso de usuário? <a href="#/login">Voltar ao login</a>` :
@@ -496,9 +499,11 @@
     if (adminRegister && !adminGateOpen) return setRoute("/admin-key");
     if (adminLogin && !adminGateOpen) return setRoute("/admin-key");
     if (register) {
-      // Remove espaços e padroniza maiúsculas para evitar duplicidades de usuário/e-mail.
-      const username = fields.username.trim().toLowerCase();
+      const username = normalizeUsername(fields.username);
       const email = fields.email.trim().toLowerCase();
+      if (username.length < 3 || username.length > 24 || !/^[a-z0-9_]+(?: [a-z0-9_]+)*$/.test(username)) {
+        return notify("O nome de usuário deve ter de 3 a 24 caracteres e usar letras, números, _ ou espaços entre palavras.", "error");
+      }
       if (adminRegister && !hasAdminPasswordMark(fields.password)) return notify("A senha administrativa deve conter “UOU”.", "error");
       // Interrompe o cadastro e mostra erro se as duas senhas forem diferentes.
       if (fields.password !== fields.confirm) return notify("As senhas não conferem.", "error");
@@ -555,7 +560,7 @@
     if (adminLogin && !hasAdminPasswordMark(fields.password)) return notify("A senha administrativa deve conter “UOU”.", "error");
     // No login, procura a conta por e-mail ou nome de usuário.
     // Normaliza o identificador informado para fazer a busca sem diferenciar maiúsculas.
-    const login = fields.login.trim().toLowerCase();
+    const login = normalizeUsername(fields.login);
     if (SHEETS_MODE) {
       try {
         const salt = await runSheetsMethod("getLoginSalt", login);
@@ -1248,10 +1253,10 @@
       if (!canAdmin(school, actor) || !member || !(school.memberIds || []).includes(member.id) || member.accountType === "chief-admin") {
         return notify("Este membro não pode ser editado por esta conta.", "error");
       }
-      const username = fields.username.trim().toLowerCase();
+      const username = normalizeUsername(fields.username);
       const email = fields.email.trim().toLowerCase();
       const accountType = fields.accountType || member.accountType;
-      if (!/^[a-z0-9_]{3,24}$/.test(username)) return notify("O usuário deve conter de 3 a 24 letras, números ou _.", "error");
+      if (username.length < 3 || username.length > 24 || !/^[a-z0-9_]+(?: [a-z0-9_]+)*$/.test(username)) return notify("O usuário deve ter de 3 a 24 caracteres e usar letras, números, _ ou espaços entre palavras.", "error");
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return notify("Informe um e-mail válido.", "error");
       if (db.users.some(item => item.id !== member.id &&
           (String(item.username || "").toLowerCase() === username || (email && item.email && item.email.toLowerCase() === email)))) {
@@ -1812,7 +1817,7 @@
       const accountTypeField = canChangeAccountType
         ? `<div class="field"><label>Tipo de conta</label><select name="accountType" ${member.accountType !== "admin" ? "disabled" : ""}><option value="user" ${member.accountType !== "admin" ? "selected" : ""}>Usuário</option>${member.accountType === "admin" ? `<option value="admin" selected>Administrador</option>` : ""}</select><p class="muted small">${member.accountType === "admin" ? "Rebaixar para usuário remove o acesso administrativo em todas as salas. Para promover uma conta, use o cadastro administrativo." : "A promoção de conta deve ser feita pelo cadastro administrativo, com senha contendo UOU."}</p></div>`
         : `<p class="muted small">Somente JOHN pode alterar o tipo global de conta.</p>`;
-      openModal("Editar configuração do membro", `<form id="member-edit-form" data-form="member-edit" data-school="${esc(school.id)}" data-member="${esc(member.id)}"><div class="form-grid"><div class="field"><label>Nome</label><input name="name" maxlength="70" required value="${esc(member.name)}"></div><div class="field"><label>Usuário</label><input name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${esc(member.username)}"></div><div class="field"><label>E-mail</label><input name="email" type="email" maxlength="254" value="${esc(SHEETS_MODE ? "" : member.email || "")}" placeholder="${SHEETS_MODE ? "Deixe vazio para manter o atual" : ""}"></div><div class="field"><label>Biografia</label><textarea name="bio" maxlength="240">${esc(member.bio || "")}</textarea></div></div><label class="row settings-toggle"><input type="checkbox" name="hideRankingIdentity" ${member.hideRankingIdentity === true ? "checked" : ""}> Ocultar nome e colocação do membro no ranking a partir do 4º lugar</label>${accountTypeField}</form>`, "Salvar alterações");
+      openModal("Editar configuração do membro", `<form id="member-edit-form" data-form="member-edit" data-school="${esc(school.id)}" data-member="${esc(member.id)}"><div class="form-grid"><div class="field"><label>Nome</label><input name="name" maxlength="70" required value="${esc(member.name)}"></div><div class="field"><label>Usuário</label><input name="username" maxlength="24" pattern="[A-Za-z0-9_]+( [A-Za-z0-9_]+)*" required value="${esc(member.username)}"><small class="muted">Letras, números, _ e espaços entre palavras</small></div><div class="field"><label>E-mail</label><input name="email" type="email" maxlength="254" value="${esc(SHEETS_MODE ? "" : member.email || "")}" placeholder="${SHEETS_MODE ? "Deixe vazio para manter o atual" : ""}"></div><div class="field"><label>Biografia</label><textarea name="bio" maxlength="240">${esc(member.bio || "")}</textarea></div></div><label class="row settings-toggle"><input type="checkbox" name="hideRankingIdentity" ${member.hideRankingIdentity === true ? "checked" : ""}> Ocultar nome e colocação do membro no ranking a partir do 4º lugar</label>${accountTypeField}</form>`, "Salvar alterações");
       modalRoot.querySelector('[data-action="modal-submit"]').dataset.submit = "member-edit";
     }
     if (action === "member-admin-revoke") {
