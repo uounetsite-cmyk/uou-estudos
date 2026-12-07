@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0920">
-  <meta name="description" content="Uouestudos â€” comunidade escolar">
-  <title>Uouestudos</title>
+  <meta name="description" content="UOUCEMJOS â€” comunidade escolar">
+  <title>UOUCEMJOS</title>
   <style>
 /* Define cores, tipografia e variáveis visuais globais usadas em todo o site. */
 :root {
@@ -1190,7 +1190,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       <button type="button" data-action="logout" title="Sair">Sair</button>` : `${themeToggle()}<a href="#/login">Entrar</a><a href="#/register">Cadastrar</a>`;
     // Monta a barra visual e os controles de navegação adequados ao estado da conta.
     return `<header class="topbar">
-      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span>UOU<small>Uouestudos</small></span></a>
+      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span>UOUCEMJOS<small>UOUCEMJOS</small></span></a>
       ${user ? `<div class="search global-search"><label><span class="search-icon" aria-hidden="true">⌕</span><input aria-label="Pesquisar alunos" placeholder="Pesquisar alunos..." value="${esc(studentSearch)}" data-action="global-search" autocomplete="off"></label><div class="global-search-results" id="global-search-results">${studentSearchOpen ? globalStudentSearchResults(studentSearch) : ""}</div></div>` : ""}
       <nav class="nav" aria-label="Navegação principal">${nav}</nav>
       ${user ? `<a class="account-link" href="#/profile">${avatar(user)}<span class="account-name">${esc(user.name)}</span></a>` : ""}
@@ -1339,7 +1339,7 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
     const passwordField = `<div class="field"><div class="row between"><label for="password">Senha</label>${adminMode && !adminGate ? `<small class="muted">Obrigatório incluir “UOU”</small>` : ""}</div><input id="password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"></div>`;
     // Monta o formulário adequado e oculta a barra de navegação nesta tela pública.
     shell(`<main class="auth-wrap"><section class="auth-card card">
-      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span>UOU<small>Uouestudos</small></span></a>${themeToggle()}</div>
+      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span>UOUCEMJOS<small>UOUCEMJOS</small></span></a>${themeToggle()}</div>
       ${authTabs}<h1>${title}</h1>
       <p class="muted">${subtitle}</p>
       ${authNotice()}
@@ -1525,19 +1525,16 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       shell(`<main class="main narrow"><section class="card empty"><strong>Apenas administradores podem criar salas.</strong><p><a class="button secondary" href="#/schools">Voltar para Jacira</a></p></section></main>`);
       return;
     }
-    // Exibe campos de cadastro para dados da escola e senha/imagem opcionais conforme o acesso.
-    shell(`<main class="main narrow"><div class="page-heading"><div><a class="muted small" href="#/schools">← Voltar para Jacira</a><h1 style="margin-top:10px">Criar sala</h1><p class="muted">Configure sua comunidade e defina uma senha de acesso.</p></div></div>${authNotice()}
+    // Exibe os campos de cadastro da turma sem exigir senha de acesso.
+    shell(`<main class="main narrow"><div class="page-heading"><div><a class="muted small" href="#/schools">← Voltar para Jacira</a><h1 style="margin-top:10px">Criar Turma</h1><p class="muted">Configure os dados da sua turma.</p></div></div>${authNotice()}
       <form class="card card-pad" data-form="school-create" style="margin-top:18px">
         <div class="form-grid">
           <div class="field span-2"><label for="school-name">Nome do Curso *</label><input id="school-name" name="name" required maxlength="100"></div>
           <div class="field"><label for="institution">Número de Sala</label><input id="institution" name="institution" maxlength="100"></div>
           <div class="field"><label for="creator-name">Nome de quem está criando</label><input id="creator-name" name="creatorName" maxlength="70" value="${esc(currentUser().name)}"></div>
-          <div class="field"><label for="room-type">Tipo de sala *</label><select id="room-type" name="roomType" required><option value="Sala de Estudos">Sala de Estudos</option><option value="Sala de Vídeo Game">Sala de Vídeo Game</option><option value="Sala Livre">Sala Livre</option></select></div>
-          <div class="field"><label for="visibility">Acesso</label><select id="visibility" name="visibility" data-action="school-privacy"><option value="private">Privada — solicitar senha</option><option value="open">Aberta — entrada livre</option></select></div>
-          <div class="field span-2" id="school-password-field"><label for="school-password">Senha de acesso *</label><input id="school-password" name="password" type="password" minlength="8"><small class="muted">Mínimo de 8 caracteres; a senha é armazenada como hash.</small></div>
+          <div class="field"><label for="room-type">Tipo de sala *</label><select id="room-type" name="roomType" required><option value="Sala de Estudos" selected>Sala de Estudos</option></select></div>
           <div class="field span-2"><label for="description">Descrição (opcional)</label><textarea id="description" name="description" maxlength="600"></textarea></div>
-          <div class="field span-2"><label for="school-cover">Imagem da sala (opcional)</label><input id="school-cover" name="cover" type="file" accept="image/*"><small class="muted">Imagens de até 500 KB.</small></div>
-        </div><button class="button" type="submit">Criar sala</button>
+        </div><button class="button" type="submit">Criar Turma</button>
       </form></main>`);
   }
 
@@ -2047,23 +2044,13 @@ th { color: var(--muted); font-size: 12px; font-weight: 600; }
       }
       return;
     }
-    // Lê imagem e senha, cria a escola e concede à conta criadora associação administrativa.
+    // Lê a imagem, cria a turma aberta e concede à conta criadora associação administrativa.
     if (kind === "school-create") {
       if (!canCreateRooms()) return notify("Apenas administradores podem criar salas.", "error");
-      // Obtém a imagem opcional selecionada no formulário de criação.
-      const coverFile = form.elements.cover.files[0];
-      // Inicia a capa vazia caso nenhuma imagem tenha sido escolhida.
-      let cover = "";
-      // Converte a capa selecionada para dados locais e mostra qualquer erro de leitura.
-      try { if (coverFile) cover = await fileToData(coverFile); } catch (error) { return notify(error.message, "error"); }
-      // Determina se a escola deve exigir senha a partir da opção de acesso.
-      const isPrivate = fields.visibility !== "open";
-      // Exige senha válida antes de criar uma escola privada.
-      if (isPrivate && fields.password.length < 8) return notify("A senha da escola deve ter pelo menos 8 caracteres.", "error");
-      // Cria salt e hash somente para escolas privadas.
-      const schoolSalt = isPrivate ? id() : "";
-      let passwordHash = "";
-      try { if (isPrivate) passwordHash = await passwordDigest(fields.password, schoolSalt); } catch (error) { return notify(error.message, "error"); }
+      const cover = "";
+      const isPrivate = false;
+      const schoolSalt = "";
+      const passwordHash = "";
       // Monta a escola com criador como membro e administrador e listas iniciais vazias.
       const school = { id: id(), name: fields.name.trim(), institution: fields.institution.trim(), creatorName: fields.creatorName.trim(), roomType: fields.roomType, description: fields.description.trim(), cover, isPrivate, salt: schoolSalt, passwordHash, requireApproval: false, memberIds: [currentUser().id], adminIds: [currentUser().id], pendingIds: [], events: [], files: [], grades: {}, gradeStatuses: {}, ranking: defaultRanking(), createdAt: new Date().toISOString() };
       // Acrescenta a nova escola à coleção mantida em memória.
