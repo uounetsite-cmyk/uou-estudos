@@ -192,6 +192,18 @@ h3 { font-size: 16px; }
 }
 /* Realça botões principais quando o ponteiro passa sobre eles. */
 .button:hover { background: var(--purple-hover); transform: translateY(-1px); }
+/* Destaca a ação de salvar com a cor de sucesso. */
+.button.success { background: var(--success); color: #071a12; }
+.button.success:hover { background: #78e3b4; }
+.ranking-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 16px; align-items: end; margin-top: 16px; }
+.ranking-filters .field { margin: 0; }
+.ranking-scale-filter { display: flex; align-items: end; gap: 12px; }
+.ranking-scale-filter .field { flex: 1; }
+.ranking-grade-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.ranking-grade-filters .field { margin: 0; }
+@media (max-width: 680px) {
+  .ranking-filters, .ranking-grade-filters { grid-template-columns: 1fr; }
+}
 /* Estiliza botões secundários em formulários e ações. */
 .button.secondary { border-color: var(--border); background: var(--surface-raised); color: var(--text); }
 /* Estiliza botões discretos, usados em ações menos destacadas. */

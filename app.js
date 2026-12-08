@@ -36,7 +36,7 @@
   // Guarda a aba selecionada na página de perfil.
   let profileTab = "posts";
   // Guarda a seção selecionada na página de ajuda.
-  let helpTab = "guides";
+  let helpTab = "announcements";
   // Guarda o termo digitado na busca de escolas.
   let schoolSearch = "";
   let studentSearch = "";
@@ -241,6 +241,10 @@
     // Devolve o elemento visual do avatar com a classe de tamanho solicitada.
     return `<span class="avatar ${size}">${content}</span>`;
   }
+  // Retorna somente as iniciais para preservar a identificação no ranking.
+  function rankingInitials(name) {
+    return String(name || "?").trim().split(/\s+/).filter(Boolean).map(part => part.charAt(0).toUpperCase()).join("") || "?";
+  }
   // Procura uma escola pelo identificador no banco local.
   // Retorna a escola correspondente ou undefined se o identificador não estiver cadastrado.
   function getSchool(schoolId) { return db.schools.find(school => school.id === schoolId); }
@@ -296,18 +300,18 @@
   function header(user) {
     // Define opções de navegação diferentes para usuário autenticado e visitante.
     const nav = user ? `
-      <a href="#/schools" class="${routeParts()[0] === "schools" ? "active" : ""}">Jacira</a>
-      <a href="#/profile" class="${routeParts()[0] === "profile" ? "active" : ""}">Perfil</a>
-      <a href="#/help" class="${routeParts()[0] === "help" ? "active" : ""}">Ajuda</a>
+      <a href="#/schools" class="${routeParts()[0] === "schools" ? "active" : ""}"><span aria-hidden="true">🏆</span> Ranking</a>
+      <a href="#/help" class="${routeParts()[0] === "help" ? "active" : ""}">Aviso</a>
       ${isChiefAdmin(user) || db.schools.some(school => canAdmin(school, user)) ? `<a href="#/admin" class="admin-link ${routeParts()[0] === "admin" ? "active" : ""}">Painel ADM</a>` : ""}
-      ${themeToggle()}
+      <a href="#/profile" class="${routeParts()[0] === "profile" ? "active" : ""}">Perfil</a>
+      ${user ? `<a class="account-link" href="#/profile">${avatar(user)}<span class="account-name">${esc(user.name)}</span></a>` : themeToggle()}
       <button type="button" data-action="logout" title="Sair">Sair</button>` : `${themeToggle()}<a href="#/login">Entrar</a><a href="#/register">Cadastrar</a>`;
     // Monta a barra visual e os controles de navegação adequados ao estado da conta.
     return `<header class="topbar">
-      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span><span class="brand-name">UOUCEMJOS</span><small>UOUCEMJOS</small></span></a>
+      <a class="brand" href="${user ? "#/schools" : "#/login"}"><span class="brand-mark">U</span><span><span class="brand-name">UOURANKING</span><small>UOURANKING</small></span></a>
       ${user ? `<div class="search global-search"><label><span class="search-icon" aria-hidden="true">⌕</span><input aria-label="Pesquisar alunos" placeholder="Pesquisar alunos..." value="${esc(studentSearch)}" data-action="global-search" autocomplete="off"></label><div class="global-search-results" id="global-search-results">${studentSearchOpen ? globalStudentSearchResults(studentSearch) : ""}</div></div>` : ""}
       <nav class="nav" aria-label="Navegação principal">${nav}</nav>
-      ${user ? `<a class="account-link" href="#/profile">${avatar(user)}<span class="account-name">${esc(user.name)}</span></a>` : ""}
+      ${user ? themeToggle() : ""}
     </header>`;
   }
   function matchingStudents(query) {
@@ -456,7 +460,7 @@
     const passwordField = `<div class="field"><div class="row between"><label for="password">Senha</label>${adminMode && !adminGate ? `<small class="muted">Obrigatório incluir “UOU”</small>` : ""}</div><input id="password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"></div>`;
     // Monta o formulário adequado e oculta a barra de navegação nesta tela pública.
     shell(`<main class="auth-wrap"><section class="auth-card card">
-      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span><span class="brand-name">UOUCEMJOS</span><small>UOUCEMJOS</small></span></a>${themeToggle()}</div>
+      <div class="auth-brand-row"><a class="brand" href="#/login"><span class="brand-mark">U</span><span><span class="brand-name">UOURANKING</span><small>UOURANKING</small></span></a>${themeToggle()}</div>
       ${authTabs}<h1>${title}</h1>
       <p class="muted">${subtitle}</p>
       ${authNotice()}
@@ -643,11 +647,11 @@
   // Exibe o formulário para cadastrar uma escola e configurar acesso, descrição e imagem.
   function renderSchoolCreate() {
     if (!canCreateRooms()) {
-      shell(`<main class="main narrow"><section class="card empty"><strong>Apenas administradores podem criar salas.</strong><p><a class="button secondary" href="#/schools">Voltar para Jacira</a></p></section></main>`);
+      shell(`<main class="main narrow"><section class="card empty"><strong>Apenas administradores podem criar salas.</strong><p><a class="button secondary" href="#/schools">Voltar para Ranking</a></p></section></main>`);
       return;
     }
     // Exibe os campos de cadastro da turma sem exigir senha de acesso.
-    shell(`<main class="main narrow"><div class="page-heading"><div><a class="muted small" href="#/schools">← Voltar para Jacira</a><h1 style="margin-top:10px">Criar Turma</h1><p class="muted">Configure os dados da sua turma.</p></div></div>${authNotice()}
+    shell(`<main class="main narrow"><div class="page-heading"><div><a class="muted small" href="#/schools">← Voltar para Ranking</a><h1 style="margin-top:10px">Criar Turma</h1><p class="muted">Configure os dados da sua turma.</p></div></div>${authNotice()}
       <form class="card card-pad" data-form="school-create" style="margin-top:18px">
         <div class="form-grid">
           <div class="field span-2"><label for="school-name">Nome do Curso *</label><input id="school-name" name="name" required maxlength="100"></div>
@@ -692,17 +696,16 @@
     // Impede a visualização da área da escola por contas que não são membros nem administradores.
     if (!isMember(school) && !canAdmin(school)) return setRoute("/schools");
     // Define as abas disponíveis e corrige nomes de aba inválidos para o ranking.
-    const tabs = ["ranking", "files", "events", "about"];
+    const tabs = ["ranking", "about"];
     if (!tabs.includes(tab)) tab = "ranking";
     // Seleciona a seção solicitada e aplica a privacidade configurada para o ranking.
     const contents = tab === "ranking" && school.ranking?.visibility === "admin" && !canAdmin(school) ?
       `<div class="card empty"><strong>Ranking privado.</strong>Somente administradores podem visualizar a classificação desta escola.</div>` :
-      tab === "ranking" ? renderRanking(school, rankingView) :
-      tab === "files" ? renderSchoolFiles(school) : tab === "events" ? renderSchoolEvents(school) : renderSchoolAbout(school);
+      tab === "ranking" ? (rankingView === "top3" ? renderRanking(school, "geral", "top3") : renderRanking(school, rankingView)) : renderSchoolAbout(school);
     // Exibe a capa, identificação, navegação e conteúdo da aba escolhida.
     shell(`<main class="main">
       <section class="school-banner card"><div class="school-cover">${school.cover ? `<img src="${school.cover}" alt="">` : ""}<div><span class="pill">${esc(school.roomType)}</span><h1 style="margin:10px 0 4px">${esc(school.name)}</h1><p style="margin:0">${esc(school.description || "Comunidade escolar")}</p><p class="small muted" style="margin:9px 0 0">${school.memberIds.length} ${school.memberIds.length === 1 ? "membro" : "membros"} · Número de Sala: ${esc(school.institution || "Não informado")}</p></div></div></section>
-      <nav class="school-tabs" aria-label="Navegação da escola">${tabs.map(key => `<a class="${tab === key ? "active" : ""}" href="#/school/${school.id}/${key}">${({ ranking: "Ranking", files: "Arquivos", events: "Eventos", about: "Sobre" })[key]}</a>`).join("")}</nav>
+      <nav class="school-tabs" aria-label="Navegação da escola">${tabs.map(key => `<a class="${tab === key ? "active" : ""}" href="#/school/${school.id}/${key}">${({ ranking: "Ranking", about: "Sobre" })[key]}</a>`).join("")}</nav>
       ${contents}</main>`);
   }
   // Solicita ao serviço de ranking a classificação calculada para a escola.
@@ -739,26 +742,45 @@
       const hidden = index >= 3 && row.user.hideRankingIdentity === true;
       const member = hidden
         ? `<div class="ranking-member"><span class="avatar" aria-hidden="true">?</span><strong>Identidade oculta</strong></div>`
-        : `<div class="ranking-member">${avatar(row.user)}<strong>${esc(row.user.name)}</strong></div>`;
+        : `<div class="ranking-member">${avatar(row.user)}<strong>${esc(rankingInitials(row.user.name))}</strong></div>`;
       const score = index < 3
         ? `<strong>${row.score.toFixed(2)}</strong><span class="muted"> / ${Number(maxScore)}</span>`
         : `<span class="muted">—</span>`;
       return `<tr><td>${rankPlace(row, hidden)}</td><td>${member}</td><td>${score}</td></tr>`;
     }).join("")}</tbody></table></div>`;
   }
-  function renderRanking(school, selectedAreaId) {
+  function renderUserGradeDetails(school, subjects) {
+    const user = currentUser();
+    if (!user || !subjects.length) return "";
+    const rows = subjects.map(subject => {
+      const periods = ["p1", "p2", "p3", "p4"].map((period, index) => school.periodGrades?.[user.id]?.[subject.id]?.[period] ?? (index === 0 ? school.grades?.[user.id]?.[subject.id] : undefined));
+      const recoveries = ["p1", "p2", "p3", "p4"].map((period, index) => {
+        const recovery = school.recoveryGrades?.[user.id]?.[subject.id];
+        return recovery && typeof recovery === "object" ? recovery[period] : index === 0 ? recovery : undefined;
+      });
+      const effective = periods.map((period, index) => Number.isFinite(period) && Number.isFinite(recoveries[index]) ? Math.max(period, recoveries[index]) : Number.isFinite(period) ? period : recoveries[index]).filter(Number.isFinite);
+      const directAverage = periods.filter(Number.isFinite);
+      const finalScore = effective.length ? effective.reduce((total, value) => total + value, 0) / effective.length : null;
+      return `<tr><td>${esc(subject.name)}</td>${periods.map(value => `<td>${Number.isFinite(value) ? value.toFixed(2) : "—"}</td>`).join("")}${recoveries.map(value => `<td>${Number.isFinite(value) ? value.toFixed(2) : "—"}</td>`).join("") }<td>${directAverage.length ? (directAverage.reduce((total, value) => total + value, 0) / directAverage.length).toFixed(2) : "—"}</td><td><strong>${finalScore === null ? "—" : finalScore.toFixed(2)}</strong></td></tr>`;
+    }).join("");
+    return `<section class="card card-pad user-grade-details"><h3>Suas notas por período</h3><p class="muted small">Visualização pessoal das notas lançadas. A recuperação é aplicada ao respectivo período para calcular a nota final.</p><div class="table-wrap"><table><thead><tr><th>Matéria</th><th>1º período</th><th>2º período</th><th>3º período</th><th>4º período</th><th>Rec. 1</th><th>Rec. 2</th><th>Rec. 3</th><th>Rec. 4</th><th>Média direta</th><th>Nota final</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }
+  function renderRanking(school, selectedAreaId, rankingView = "full") {
     const ranking = rankingConfigFor(school);
+    const topThreeOnly = rankingView === "top3";
     const selectedArea = ranking.areas.find(area => area.id === selectedAreaId);
     const activeAreaId = selectedArea ? selectedArea.id : "geral";
     const areaTabs = `<nav class="school-tabs ranking-area-tabs" aria-label="Divisões do ranking">
-      <a class="${activeAreaId === "geral" ? "active" : ""}" href="#/school/${school.id}/ranking/geral">Nota geral</a>
+      <a class="${activeAreaId === "geral" && !topThreeOnly ? "active" : ""}" href="#/school/${school.id}/ranking/geral">Ranking completo</a>
+      <a class="${topThreeOnly ? "active" : ""}" href="#/school/${school.id}/ranking/top3">Top 3</a>
       ${ranking.areas.map(area => `<a class="${activeAreaId === area.id ? "active" : ""}" href="#/school/${school.id}/ranking/${encodeURIComponent(area.id)}">${esc(area.name)}</a>`).join("")}
     </nav>`;
     const generalRows = rankRows(school).filter(row => row.score !== null);
+    const visibleGeneralRows = topThreeOnly ? generalRows.slice(0, 3) : generalRows;
     const mine = generalRows.find(row => row.user.id === currentUser().id);
     const mineIndex = generalRows.findIndex(row => row.user.id === currentUser().id);
     const content = activeAreaId === "geral"
-      ? `<section class="stack"><div class="ranking-title"><div><h2>Nota geral</h2><p class="muted small">Média das notas normalizadas das disciplinas · escala de 0 a ${Number(ranking.scaleMax || 10)}. As notas detalhadas aparecem apenas para os três primeiros.</p></div><span class="pill">${generalRows.length} ${generalRows.length === 1 ? "participante" : "participantes"}</span></div>${renderRankingTable(generalRows, ranking.scaleMax || 10, "Nota geral")}</section>`
+      ? `<section class="stack"><div class="ranking-title"><div><h2>${topThreeOnly ? "Top 3" : "Nota geral"}</h2><p class="muted small">${topThreeOnly ? "Os três primeiros alunos da classificação geral." : `Média das notas normalizadas das disciplinas · escala de 0 a ${Number(ranking.scaleMax || 10)}. As notas detalhadas aparecem apenas para os três primeiros.`}</p></div><span class="pill">${visibleGeneralRows.length} ${visibleGeneralRows.length === 1 ? "participante" : "participantes"}</span></div>${renderRankingTable(visibleGeneralRows, ranking.scaleMax || 10, "Nota geral")}</section>`
       : `<section class="stack"><div class="ranking-title"><div><h2>${esc(selectedArea.name)}</h2><p class="muted small">Classificação por disciplina. As notas aparecem apenas para os três primeiros.</p></div></div>
           ${selectedArea.subjects.length ? selectedArea.subjects.map(subject => {
             const subjectRows = window.UOURanking.calculateSubject(Object.assign({}, school, { ranking }), db.users, subject);
@@ -812,11 +834,11 @@
     // Exibe aviso e encerra a renderização quando não há acesso administrativo.
     if (!schools.length) {
       const emptyState = isChiefAdmin(user)
-        ? `<strong>Nenhuma sala cadastrada.</strong>Crie a primeira sala pela seção Jacira para começar a administrar o sistema.`
+        ? `<strong>Nenhuma sala cadastrada.</strong>Crie a primeira sala pela seção Ranking para começar a administrar o sistema.`
         : user?.accountType === "admin"
-          ? `<strong>Nenhuma sala administrada ainda.</strong>Esta conta só pode administrar salas que criar. Use Jacira para criar sua própria sala.`
+          ? `<strong>Nenhuma sala administrada ainda.</strong>Esta conta só pode administrar salas que criar. Use Ranking para criar sua própria sala.`
         : `<strong>Sem acesso administrativo.</strong>O painel só aparece para administradores das escolas que você criou ou administra.`;
-      shell(`<main class="main narrow"><section class="card empty">${emptyState}<p><a class="button secondary" href="#/schools">Ir para Jacira</a></p></section></main>`);
+      shell(`<main class="main narrow"><section class="card empty">${emptyState}<p><a class="button secondary" href="#/schools">Ir para Ranking</a></p></section></main>`);
       return;
     }
     // Seleciona a escola da rota ou a primeira escola administrada.
@@ -824,12 +846,12 @@
     // Redireciona para uma escola autorizada se a selecionada não existir ou não pertencer ao usuário.
     if (!school || !canAdmin(school, user)) return setRoute(`/admin/${schools[0].id}/overview`);
     // Lista as áreas válidas do painel e volta à visão geral para uma rota desconhecida.
-    const panels = ["overview", "ranking-subjects", "ranking-grades", "member-management", "members", "events", "files", "about", "settings", "security"];
+    const panels = ["overview", "ranking-subjects", "ranking-grades", "member-management", "members", "about"];
     if (panel === "ranking") panel = "ranking-subjects";
     // Substitui por "overview" qualquer nome de painel que não seja reconhecido.
     if (!panels.includes(panel)) panel = "overview";
     // Relaciona as chaves internas de cada painel com o rótulo que aparece na navegação.
-    const panelLabels = { overview: "Visão geral", "ranking-subjects": "Gerenciar matérias", "ranking-grades": "Gerenciar notas", "member-management": "Gerenciar membros", members: "Acessos", events: "Gerenciar eventos", files: "Gerenciar arquivos", about: "Editar sobre", settings: "Editar sala", security: "Segurança" };
+    const panelLabels = { overview: "Visão geral", "ranking-subjects": "Componentes Curriculares", "ranking-grades": "Gerenciar notas", "member-management": "Gerenciar membros", members: "Acessos", about: "Editar sobre" };
     // Cria os links das seções administrativas com destaque para a seção atual.
     const links = panels.map(key => `<a class="${key === panel ? "active" : ""}" href="#/admin/${school.id}/${key}">${panelLabels[key]}</a>`).join("");
     let content = "";
@@ -837,15 +859,11 @@
     if (panel === "overview") {
       // Define as áreas, ícones e descrições dos atalhos da tela inicial administrativa.
       const tools = [
-        ["ranking-subjects", "♛", "Gerenciar matérias", "Organize áreas, disciplinas e notas máximas."],
+        ["ranking-subjects", "♛", "Componentes Curriculares", "Organize áreas, disciplinas e notas máximas."],
         ["ranking-grades", "▤", "Gerenciar notas", "Escolha uma matéria e lance as notas dos alunos."],
         ["member-management", "♙", "Gerenciar membros", "Edite perfis e preferências ou retire membros da sala."],
-        ["settings", "⌂", "Editar sala", "Gerencie alunos, avaliações e configurações da sala."],
         ["members", "♙", "Acessos", "Atribua administradores e analise solicitações."],
-        ["events", "▦", "Gerenciar Eventos", "Crie e edite eventos da sala."],
-        ["files", "▣", "Gerenciar Arquivos", "Organize e compartilhe materiais."],
-        ["about", "ⓘ", "Editar Sobre", "Atualize informações da escola."],
-        ["security", "⬡", "Segurança", "Defina acesso e revise denúncias."]
+        ["about", "ⓘ", "Editar Sobre", "Atualize informações da escola."]
       ];
       // Mostra contadores da escola e cartões que abrem cada ferramenta do painel.
       content = `<div class="admin-summary"><span class="pill">${school.memberIds.length} membros</span><span class="pill">${school.events.length} eventos</span><span class="pill">${school.files.length} arquivos</span></div><div class="admin-grid">${tools.map(([key, icon, title, description]) => `<a href="#/admin/${school.id}/${key}" data-admin-topic="${key}"><span class="admin-icon" aria-hidden="true">${icon}</span><strong>${title}</strong><span>${description}</span></a>`).join("")}</div>`;
@@ -873,24 +891,33 @@
     const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
     const selectedForm = selected ? `<form data-form="subject-config" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}" class="card card-pad">
       <div class="ranking-config-heading"><div><h2>Editar matéria selecionada</h2><p class="muted small">${esc(selected.areaName)}</p></div><span class="pill">Nota máxima: ${Number(selected.max)}</span></div>
-      <div class="form-grid" style="margin-top:16px"><div class="field"><label>Nome da matéria</label><input name="subjectName" value="${esc(selected.name)}" maxlength="70" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="${Number(selected.max) || 10}" required></div></div>
-      <div class="inline-actions"><button class="button" type="submit">Salvar matéria</button><button class="button danger" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}">Remover matéria</button></div>
+      <div class="form-grid" style="margin-top:16px"><div class="field"><label>Nome da matéria</label><input name="subjectName" value="${esc(selected.name)}" maxlength="70" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" step="any" value="${Number(selected.max) || 10}" required></div></div><p class="notice warning">A nota máxima deve estar entre 0 e 10. Valores fora desse intervalo não serão salvos.</p>
+      <div class="inline-actions"><button class="button success" type="submit">Salvar</button><button class="button danger" type="button" data-action="subject-remove" data-id="${school.id}" data-area="${esc(selected.areaId)}" data-subject="${esc(selected.id)}">Excluir</button></div>
     </form>` : `<div class="card card-pad empty"><strong>Nenhuma matéria cadastrada.</strong>Adicione uma disciplina a uma área abaixo.</div>`;
-    const addSubjectForm = `<form data-form="subject-add" data-id="${school.id}" class="card card-pad"><h3>Adicionar matéria</h3><div class="form-grid"><div class="field"><label>Área</label><select name="areaId">${ranking.areas.map(area => `<option value="${esc(area.id)}">${esc(area.name)}</option>`).join("")}</select></div><div class="field"><label>Nome da matéria</label><input name="subjectName" maxlength="70" placeholder="Ex.: Português" required></div><div class="field"><label>Nota máxima</label><input name="subjectMax" type="number" min="0.01" max="1000" step="any" value="10" required></div></div><button class="button" type="submit">Adicionar matéria</button></form>`;
-    return `<section class="stack"><div class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar matérias</h2><p class="muted small">Escolha uma matéria para editar, alterar sua nota máxima ou removê-la.</p></div><span class="pill">${subjectCount} matérias</span></div>
-      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-subjects">${subjectOptions}</select></div>` : ""}
-      <form data-form="ranking-scale" data-id="${school.id}" class="row between" style="margin-top:10px"><div class="field" style="max-width:320px;margin:0"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" min="1" max="1000" step="any" value="${Number(ranking.scaleMax || 10)}" required></div><button class="button secondary" type="submit">Salvar escala</button></form>
-    </div>${selectedForm}${addSubjectForm}</section>`;
+    return `<section class="stack"><div class="card card-pad"><div class="ranking-config-heading"><div><h2>Componentes Curriculares</h2><p class="muted small">Escolha uma matéria para editar, alterar sua nota máxima ou removê-la.</p></div><span class="pill">${subjectCount} matérias</span></div>
+      <div class="ranking-filters">
+        ${subjects.length ? `<div class="field"><label>Matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-subjects" aria-label="Selecionar matéria para editar"><option value="" disabled>Selecione uma matéria</option>${subjectOptions}</select></div>` : ""}
+        <form data-form="ranking-scale" data-id="${school.id}" class="ranking-scale-filter"><div class="field"><label>Escala máxima da nota geral</label><input type="number" name="scaleMax" step="any" value="${Number(ranking.scaleMax || 10)}" required><small class="muted">Use um valor entre 0 e 10.</small></div><button class="button success" type="submit">Salvar</button></form>
+      </div>
+    </div>${selectedForm}</section>`;
   }
   function renderAdminGrades(school, selectedSubjectId) {
     const ranking = rankingConfigFor(school);
-    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaName: area.name })));
+    const subjects = ranking.areas.flatMap(area => area.subjects.map(subject => ({ ...subject, areaId: area.id, areaName: area.name })));
     const selected = subjects.find(subject => subject.id === selectedSubjectId) || subjects[0];
-    const members = school.memberIds.map(userId => db.users.find(user => user.id === userId)).filter(Boolean);
-    const subjectOptions = subjects.map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.areaName)} · ${esc(subject.name)}</option>`).join("");
-    const gradeTable = selected ? `<form data-form="grades" data-id="${school.id}" class="stack"><div class="table-wrap"><table><thead><tr><th>Estudante</th><th>${esc(selected.name)} · 0–${Number(selected.max)}</th></tr></thead><tbody>${members.map(member => `<tr><td>${esc(member.name)}</td><td><input class="input grade-input" style="max-width:140px;padding:8px" name="${esc(member.id)}:${esc(selected.id)}" type="number" min="0" max="${Number(selected.max)}" step="any" value="${school.grades?.[member.id]?.[selected.id] ?? ""}" aria-label="Nota de ${esc(member.name)} em ${esc(selected.name)}"></td></tr>`).join("")}</tbody></table></div><button class="button" type="submit">Salvar notas desta matéria</button></form>` : `<div class="empty"><strong>Nenhuma matéria disponível.</strong>Cadastre uma matéria antes de lançar notas.</div>`;
+    const selectedArea = ranking.areas.find(area => area.id === selected?.areaId) || ranking.areas.find(area => area.subjects.length);
+    const members = school.memberIds.map(userId => db.users.find(user => user.id === userId)).filter(member => member && member.id !== currentUser().id);
+    const areaOptions = ranking.areas.filter(area => area.subjects.length).map(area => `<option value="${esc(area.id)}" ${selectedArea?.id === area.id ? "selected" : ""}>${esc(area.name)}</option>`).join("");
+    const subjectOptions = (selectedArea?.subjects || []).map(subject => `<option value="${esc(subject.id)}" ${selected?.id === subject.id ? "selected" : ""}>${esc(subject.name)}</option>`).join("");
+    const periodLabels = ["1º período", "2º período", "3º período", "4º período"];
+    const gradeFor = (memberId, periodIndex) => school.periodGrades?.[memberId]?.[selected?.id]?.[periodIndex] ?? (periodIndex === 0 ? school.grades?.[memberId]?.[selected?.id] ?? "" : "");
+    const recoveryFor = (memberId, periodIndex) => {
+      const recovery = school.recoveryGrades?.[memberId]?.[selected?.id];
+      return recovery && typeof recovery === "object" ? recovery[`p${periodIndex + 1}`] ?? "" : periodIndex === 0 ? recovery ?? "" : "";
+    };
+    const gradeTable = selected ? `<form data-form="grades" data-id="${school.id}" class="stack"><div class="table-wrap"><table><thead><tr><th>Estudante</th>${periodLabels.map((label, index) => `<th>${label}</th><th>Recuperação ${index + 1}</th>`).join("")}</tr></thead><tbody>${members.map(member => `<tr><td>${esc(member.name)}</td>${periodLabels.map((label, index) => `<td><input class="input grade-input" style="max-width:100px;padding:8px" name="${esc(member.id)}:${esc(selected.id)}:p${index + 1}" type="number" step="any" value="${gradeFor(member.id, index)}" aria-label="${label} de ${esc(member.name)} em ${esc(selected.name)}"></td><td><input class="input grade-input recovery-input" style="max-width:100px;padding:8px" name="${esc(member.id)}:${esc(selected.id)}:r${index + 1}" type="number" step="any" value="${recoveryFor(member.id, index)}" aria-label="Recuperação do ${label} de ${esc(member.name)} em ${esc(selected.name)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="notice warning">Cada nota deve estar entre 0 e 10. A recuperação de cada período será aplicada à respectiva nota para calcular a média final.</p><button class="button" type="submit">Salvar notas desta matéria</button></form>` : `<div class="empty"><strong>Nenhuma matéria disponível.</strong>Cadastre uma matéria antes de lançar notas.</div>`;
     return `<section class="card card-pad"><div class="ranking-config-heading"><div><h2>Gerenciar notas</h2><p class="muted small">Selecione uma matéria e lance ou edite as notas dos alunos.</p></div><span class="pill">${subjects.length} matérias</span></div>
-      ${subjects.length ? `<div class="field" style="max-width:520px;margin-top:16px"><label>Selecionar matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-grades">${subjectOptions}</select></div>` : ""}
+      ${subjects.length ? `<div class="ranking-grade-filters"><div class="field"><label>Área</label><select data-action="ranking-area-select" data-school="${school.id}" data-panel="ranking-grades" aria-label="Selecionar área">${areaOptions}</select></div><div class="field"><label>Matéria</label><select data-action="ranking-subject-select" data-school="${school.id}" data-panel="ranking-grades" aria-label="Selecionar matéria">${subjectOptions}</select></div></div>` : ""}
       ${members.length ? gradeTable : `<div class="empty"><strong>Esta escola ainda não tem membros.</strong></div>`}
     </section>`;
   }
@@ -926,7 +953,16 @@
         : `<div class="inline-actions"><button type="button" class="button secondary" data-action="member-edit" data-id="${esc(member.id)}" data-school="${esc(school.id)}">Editar configuração</button><button type="button" class="button danger" data-action="member-remove" data-id="${esc(member.id)}" data-school="${esc(school.id)}">Retirar da sala</button></div>`;
       return `<article class="row between member-row"><div class="row">${avatar(member)}<div><strong>${esc(member.name)}</strong><div class="muted small">@${esc(member.username)} · ${access}</div></div></div>${actions}</article>`;
     }).join("");
-    return `<section class="card card-pad"><h2>Gerenciar membros (${members.length})</h2><p class="muted small">Edite nome, usuário, e-mail, biografia e preferência de ranking. O e-mail pode ficar em branco para manter o atual. Retirar um membro também apaga notas e situações de prova desta sala, mas não exclui a conta do sistema.</p>${isChiefAdmin(currentUser()) ? `<p class="notice warning">Somente JOHN pode rebaixar contas administrativas. A promoção de contas continua pelo cadastro administrativo.</p>` : ""}<div class="stack">${rows || `<div class="empty"><strong>Esta sala ainda não tem membros para gerenciar.</strong></div>`}</div></section>`;
+    const managedSchools = db.schools.filter(item => canAdmin(item, currentUser()));
+    const transferAssignments = managedSchools.flatMap(source => (source.memberIds || [])
+      .map(userId => ({ student: db.users.find(member => member.id === userId), source }))
+      .filter(({ student }) => student && !["admin", "chief-admin"].includes(student.accountType)));
+    const transferForm = transferAssignments.length > 0 && managedSchools.length > 1
+      ? `<section class="card card-pad"><h2>Remanejamento de aluno</h2><p class="muted small">Selecione um aluno e transfira-o de uma sala administrada para outra. As notas e situações da sala de origem também serão transferidas.</p><form data-form="student-transfer" class="form-grid"><div class="field"><label>Aluno e sala de origem</label><select name="assignment" required><option value="">Selecione o aluno</option>${transferAssignments.map(({ student, source }) => `<option value="${esc(`${student.id}:${source.id}`)}">${esc(student.name)} · ${esc(source.name)}</option>`).join("")}</select></div><div class="field"><label>Sala de destino</label><select name="destinationId" required><option value="">Selecione a sala</option>${managedSchools.map(item => `<option value="${esc(item.id)}">${esc(item.name)} · Sala ${esc(item.institution || "sem número")}</option>`).join("")}</select></div><button class="button" type="submit">Remanejar aluno</button></form></section>`
+      : managedSchools.length > 1
+        ? `<section class="card card-pad"><h2>Remanejamento de aluno</h2><p class="notice warning">Não há alunos disponíveis para remanejar entre as salas administradas.</p></section>`
+        : `<section class="card card-pad"><h2>Remanejamento de aluno</h2><p class="notice warning">É necessário administrar pelo menos duas salas para remanejar um aluno.</p></section>`;
+    return `${transferForm}<section class="card card-pad"><h2>Gerenciar membros (${members.length})</h2><p class="muted small">Edite nome, usuário, e-mail, biografia e preferência de ranking. O e-mail pode ficar em branco para manter o atual. Retirar um membro também apaga notas e situações de prova desta sala, mas não exclui a conta do sistema.</p>${isChiefAdmin(currentUser()) ? `<p class="notice warning">Somente JOHN pode rebaixar contas administrativas. A promoção de contas continua pelo cadastro administrativo.</p>` : ""}<div class="stack">${rows || `<div class="empty"><strong>Esta sala ainda não tem membros para gerenciar.</strong></div>`}</div></section>`;
   }
   // Exibe formulário de criação e lista de eventos com ações de editar e excluir.
   function renderAdminEvents(school) {
@@ -996,22 +1032,18 @@
 
   // Monta o perfil com publicações próprias, salvas ou curtidas e seus indicadores.
   function renderProfile() {
-    // Lê os dados da conta atual que serão exibidos no perfil.
     const user = currentUser();
-    // Reúne publicações da conta, seleções de salvos/curtidos e curtidas recebidas.
-    const ownPosts = db.posts.filter(post => post.userId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    // Recupera identificadores de itens salvos ou usa uma lista vazia para contas antigas.
-    const savedIds = user.savedPostIds || [];
-    // Seleciona publicações próprias, salvas ou curtidas conforme a aba aberta.
-    const posts = profileTab === "saved" ? db.posts.filter(post => savedIds.includes(post.id)) : profileTab === "liked" ? db.posts.filter(post => post.likes?.includes(user.id)) : ownPosts;
-    // Soma as curtidas de todas as publicações próprias.
-    const receivedLikes = ownPosts.reduce((total, post) => total + (post.likes?.length || 0), 0);
-    // Conta as escolas das quais o usuário atual é membro.
-    const schoolCount = db.schools.filter(school => isMember(school, user)).length;
-    // Renderiza identidade, estatísticas, ações e a grade de publicações do perfil.
-    shell(`<main class="main profile-layout"><aside class="profile-sidebar card"><div class="profile-avatar">${avatar(user)}</div><h1>${esc(user.name)}</h1><p class="muted">@${esc(user.username)}</p>${user.bio ? `<p class="profile-bio">${esc(user.bio)}</p>` : ""}<div class="profile-stats"><div><strong>${ownPosts.length}</strong><span>Publicações</span></div><div><strong>${receivedLikes}</strong><span>Curtidas</span></div><div><strong>${schoolCount}</strong><span>Escolas</span></div></div><div class="profile-edit-actions"><button class="button secondary" data-action="profile-edit">Editar perfil</button><label class="button secondary" for="avatar-upload">Alterar foto</label><input id="avatar-upload" type="file" accept="image/*" hidden data-action="avatar-upload"></div></aside>
-      <section class="profile-content"><div class="profile-tabs"><button class="${profileTab === "posts" ? "active" : ""}" data-action="profile-tab" data-tab="posts">Publicações</button><button class="${profileTab === "saved" ? "active" : ""}" data-action="profile-tab" data-tab="saved">Salvos</button><button class="${profileTab === "liked" ? "active" : ""}" data-action="profile-tab" data-tab="liked">Curtidas</button></div>
-      ${posts.length ? `<div class="profile-post-grid">${posts.map(profilePostCard).join("")}</div>` : `<div class="card empty"><strong>${profileTab === "posts" ? "Você ainda não publicou." : profileTab === "saved" ? "Nenhum conteúdo salvo." : "Você ainda não curtiu publicações."}</strong>Seu conteúdo aparecerá aqui quando houver.</div>`}</section></main>`);
+    const profileSchools = db.schools
+      .filter(school => isMember(school, user) || (school.pendingIds || []).includes(user.id))
+      .sort((left, right) => left.name.localeCompare(right.name));
+    const schoolCards = profileSchools.length ? profileSchools.map(school => {
+      const pending = (school.pendingIds || []).includes(user.id) && !isMember(school, user);
+      const administrator = !pending && canAdmin(school, user);
+      const status = pending ? "Aguardando aprovação" : administrator ? "Administrador" : "Aluno adicionado";
+      const statusClass = pending ? "warning" : administrator ? "success" : "";
+      return `<article class="card card-pad row between"><div><h2>${esc(school.name)}</h2><p class="muted small">${esc(school.roomType || "Sala")}${school.institution ? ` · Sala ${esc(school.institution)}` : ""}</p></div><span class="pill ${statusClass}">${status}</span><a class="button secondary" href="#/school/${school.id}">Abrir sala</a></article>`;
+    }).join("") : `<div class="card empty"><strong>Você ainda não está em nenhuma sala.</strong>As salas adicionadas ou aguardando aprovação aparecerão aqui.</div>`;
+    shell(`<main class="main profile-layout"><aside class="profile-sidebar card"><div class="profile-avatar">${avatar(user)}</div><h1>${esc(user.name)}</h1><p class="muted">@${esc(user.username)}</p>${user.bio ? `<p class="profile-bio">${esc(user.bio)}</p>` : ""}<div class="profile-stats"><div><strong>${profileSchools.length}</strong><span>Salas</span></div></div><div class="profile-edit-actions"><button class="button secondary" data-action="profile-edit">Editar perfil</button><label class="button secondary" for="avatar-upload">Alterar foto</label><input id="avatar-upload" type="file" accept="image/*" hidden data-action="avatar-upload"></div></aside><section class="profile-content"><div class="page-heading"><div><h2>Minhas salas</h2><p class="muted">Salas em que você está adicionado e o status da sua participação.</p></div></div><div class="stack">${schoolCards}</div></section></main>`);
   }
   // Cria uma miniatura clicável de publicação na grade do perfil.
   function profilePostCard(post) {
@@ -1028,9 +1060,9 @@
     const privacyInfo = "Não cadastre senhas reais, dados sensíveis ou informações de menores neste protótipo. A interface local não pode garantir as permissões e a privacidade exigidas para uma rede social real.";
     const localStorageInfo = "O conteúdo fica somente no armazenamento deste navegador. Limpar os dados do navegador pode removê-lo.";
     const canPublishAnnouncements = db.schools.some(school => canAdmin(school));
-    const tabs = `<div class="profile-tabs" role="tablist" aria-label="Seções da ajuda">
-      <button type="button" class="${helpTab === "guides" ? "active" : ""}" data-action="help-tab" data-tab="guides" role="tab" aria-selected="${helpTab === "guides"}">Orientações</button>
+    const tabs = `<div class="profile-tabs" role="tablist" aria-label="Seções de avisos e ajuda">
       <button type="button" class="${helpTab === "announcements" ? "active" : ""}" data-action="help-tab" data-tab="announcements" role="tab" aria-selected="${helpTab === "announcements"}">Avisos</button>
+      <button type="button" class="${helpTab === "guides" ? "active" : ""}" data-action="help-tab" data-tab="guides" role="tab" aria-selected="${helpTab === "guides"}">Orientações</button>
     </div>`;
     const announcements = (db.announcements || []).slice().sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime());
     const helpContent = helpTab === "announcements"
@@ -1047,12 +1079,12 @@
           </article>`).join("") : `<div class="card empty"><strong>Nenhum aviso publicado.</strong>Os avisos da comunidade aparecerão aqui.</div>`}
         </section>`
       : `<section class="stack" role="tabpanel">
-          <article class="card card-pad"><h2>Como usar</h2><p>Use Jacira para encontrar ou criar uma sala. Dentro dela, acesse Ranking, Arquivos, Eventos e Sobre.</p><p>${localStorageInfo}</p></article>
+          <article class="card card-pad"><h2>Como usar</h2><p>Use Ranking para encontrar ou criar uma sala. Dentro dela, acesse Ranking e Sobre.</p><p>${localStorageInfo}</p></article>
           ${storageInfo}
           <article class="card card-pad"><h2>Privacidade e permissões</h2><p>${privacyInfo}</p></article>
           <article class="card card-pad"><h2>Denunciar publicação</h2><p class="muted small">Use o ícone de bandeira no conteúdo que deseja reportar. Denúncias locais só são visíveis aos administradores desta demonstração.</p></article>
         </section>`;
-    shell(`<main class="main narrow"><div class="page-heading"><div><h1>Ajuda e Segurança</h1><p class="muted">Orientações de uso e cuidado com sua conta.</p></div></div>${authNotice()}
+    shell(`<main class="main narrow"><div class="page-heading"><div><h1>Avisos e Ajuda</h1><p class="muted">Avisos, orientações de uso e cuidado com sua conta.</p></div></div>${authNotice()}
       ${tabs}${helpContent}</main>`);
   }
 
@@ -1304,6 +1336,40 @@
       if (saveDB()) { notify("Aluno adicionado à sala.", "success"); render(); }
       return;
     }
+    if (kind === "student-transfer") {
+      const [studentId, sourceId] = String(fields.assignment || "").split(":");
+      const source = getSchool(sourceId);
+      const destination = getSchool(fields.destinationId);
+      const student = db.users.find(user => user.id === studentId);
+      if (!canAdmin(source) || !canAdmin(destination)) return notify("Você só pode remanejar alunos entre salas que administra.", "error");
+      if (!student || ["admin", "chief-admin"].includes(student.accountType)) return notify("Selecione uma conta de aluno válida.", "error");
+      if (!source || !destination || source.id === destination.id) return notify("Escolha uma sala de destino diferente da sala de origem.", "error");
+      if (!(source.memberIds || []).includes(student.id)) return notify("O aluno não pertence à sala de origem selecionada.", "error");
+      destination.memberIds ||= [];
+      if (destination.memberIds.includes(student.id)) return notify("Esse aluno já está na sala de destino.", "error");
+      destination.grades ||= {};
+      destination.gradeStatuses ||= {};
+      destination.periodGrades ||= {};
+      destination.recoveryGrades ||= {};
+      if (source.grades?.[student.id]) destination.grades[student.id] = { ...source.grades[student.id] };
+      else delete destination.grades[student.id];
+      if (source.gradeStatuses?.[student.id]) destination.gradeStatuses[student.id] = { ...source.gradeStatuses[student.id] };
+      else delete destination.gradeStatuses[student.id];
+      if (source.periodGrades?.[student.id]) destination.periodGrades[student.id] = JSON.parse(JSON.stringify(source.periodGrades[student.id]));
+      else delete destination.periodGrades[student.id];
+      if (source.recoveryGrades?.[student.id]) destination.recoveryGrades[student.id] = { ...source.recoveryGrades[student.id] };
+      else delete destination.recoveryGrades[student.id];
+      source.memberIds = source.memberIds.filter(userId => userId !== student.id);
+      if (source.grades) delete source.grades[student.id];
+      if (source.gradeStatuses) delete source.gradeStatuses[student.id];
+      if (source.periodGrades) delete source.periodGrades[student.id];
+      if (source.recoveryGrades) delete source.recoveryGrades[student.id];
+      source.pendingIds = (source.pendingIds || []).filter(userId => userId !== student.id);
+      destination.memberIds.push(student.id);
+      destination.pendingIds = (destination.pendingIds || []).filter(userId => userId !== student.id);
+      if (saveDB()) { notify(`${student.name} foi remanejado para ${destination.name}.`, "success"); render(); }
+      return;
+    }
     if (kind === "grade-statuses") {
       const school = getSchool(form.dataset.id);
       if (!canAdmin(school)) return notify("Somente administradores podem alterar situações de prova.", "error");
@@ -1334,7 +1400,7 @@
       if (!canAdmin(school)) return notify("Somente administradores podem configurar o ranking.", "error");
       const ranking = rankingConfigFor(school);
       const scaleMax = Number(fields.scaleMax);
-      if (!Number.isFinite(scaleMax) || scaleMax < 1 || scaleMax > 1000) return notify("Informe uma escala geral entre 1 e 1000.", "error");
+      if (!Number.isFinite(scaleMax) || scaleMax < 0 || scaleMax > 10) return notify("Aviso: a escala máxima deve estar entre 0 e 10. A alteração não foi salva.", "warning");
       school.ranking = { ...ranking, scaleMax };
       if (saveDB()) { notify("Escala da nota geral salva.", "success"); render(); }
       return;
@@ -1347,7 +1413,7 @@
       const subject = area?.subjects.find(item => item.id === form.dataset.subject);
       const subjectName = fields.subjectName.trim();
       const subjectMax = Number(fields.subjectMax);
-      if (!subject || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise o nome e a nota máxima da matéria.", "error");
+      if (!subject || !subjectName || !Number.isFinite(subjectMax) || subjectMax < 0 || subjectMax > 10) return notify("Aviso: a nota máxima deve estar entre 0 e 10. A alteração não foi salva.", "warning");
       subject.name = subjectName;
       subject.max = subjectMax;
       school.ranking = ranking;
@@ -1361,7 +1427,7 @@
       const area = ranking.areas.find(item => item.id === fields.areaId);
       const subjectName = fields.subjectName.trim();
       const subjectMax = Number(fields.subjectMax);
-      if (!area || !subjectName || !Number.isFinite(subjectMax) || subjectMax <= 0 || subjectMax > 1000) return notify("Revise a área, o nome e a nota máxima da matéria.", "error");
+      if (!area || !subjectName || !Number.isFinite(subjectMax) || subjectMax < 0 || subjectMax > 10) return notify("Aviso: a nota máxima deve estar entre 0 e 10. A matéria não foi salva.", "warning");
       const subject = { id: id(), name: subjectName, max: subjectMax };
       area.subjects.push(subject);
       school.ranking = ranking;
@@ -1389,9 +1455,9 @@
       });
       const subjects = areas.flatMap(area => area.subjects);
       const scaleMax = Number(fields.scaleMax);
-      if (!Number.isFinite(scaleMax) || scaleMax < 1 || scaleMax > 1000 ||
+      if (!Number.isFinite(scaleMax) || scaleMax < 0 || scaleMax > 10 ||
           areas.some(area => !area.subjects.length) ||
-          subjects.some(subject => !subject.name || !Number.isFinite(subject.max) || subject.max <= 0 || subject.max > 1000) ||
+          subjects.some(subject => !subject.name || !Number.isFinite(subject.max) || subject.max < 0 || subject.max > 10) ||
           new Set(subjects.map(subject => subject.id)).size !== subjects.length) {
         return notify("Revise os nomes, áreas, escala e notas máximas das disciplinas.", "error");
       }
@@ -1405,28 +1471,52 @@
       const subjects = rankingConfigFor(school).areas.flatMap(area => area.subjects);
       const changes = [];
       for (const [key, value] of Object.entries(fields)) {
-        const [userId, subjectId] = key.split(":");
+        const [userId, subjectId, assessment] = key.split(":");
         const subject = subjects.find(item => item.id === subjectId);
+        if (userId === currentUser().id) return notify("O administrador não pode lançar notas para si mesmo.", "error");
         if (!school.memberIds.includes(userId) || !subject) return notify("Há uma disciplina ou estudante inválido.", "error");
         if (value === "") {
-          changes.push({ userId, subjectId, score: null });
+          changes.push({ userId, subjectId, assessment, score: null });
           continue;
         }
         const score = Number(value);
-        if (!Number.isFinite(score) || score < 0 || score > subject.max) return notify("Há uma nota fora do intervalo permitido.", "error");
-        changes.push({ userId, subjectId, score });
+        if (!Number.isFinite(score) || score < 0 || score > Math.min(subject.max, 10)) return notify("Aviso: a nota deve estar entre 0 e 10. A nota não foi salva.", "warning");
+        if (!["p1", "p2", "p3", "p4", "r1", "r2", "r3", "r4"].includes(assessment)) return notify("Há um período de avaliação inválido.", "error");
+        changes.push({ userId, subjectId, assessment, score });
       }
       school.grades ||= {};
-      changes.forEach(({ userId, subjectId, score }) => {
+      school.periodGrades ||= {};
+      school.recoveryGrades ||= {};
+      changes.forEach(({ userId, subjectId, assessment, score }) => {
         school.grades[userId] ||= {};
-        if (score === null) delete school.grades[userId][subjectId];
-        else {
-          const previousScore = school.grades[userId][subjectId];
-          school.grades[userId][subjectId] = score;
-          if (previousScore !== score && school.gradeStatuses?.[userId]) {
-            delete school.gradeStatuses[userId][subjectId];
-            if (!Object.keys(school.gradeStatuses[userId]).length) delete school.gradeStatuses[userId];
-          }
+        school.periodGrades[userId] ||= {};
+        school.periodGrades[userId][subjectId] ||= {};
+        school.recoveryGrades[userId] ||= {};
+        if (assessment.startsWith("r")) {
+          const legacyRecovery = school.recoveryGrades[userId][subjectId];
+          const recoveryPeriods = legacyRecovery && typeof legacyRecovery === "object" ? legacyRecovery : {};
+          if (score === null) delete recoveryPeriods[assessment.replace("r", "p")];
+          else recoveryPeriods[assessment.replace("r", "p")] = score;
+          if (Object.keys(recoveryPeriods).length) school.recoveryGrades[userId][subjectId] = recoveryPeriods;
+          else delete school.recoveryGrades[userId][subjectId];
+        } else if (score === null) {
+          delete school.periodGrades[userId][subjectId][assessment];
+        } else {
+          school.periodGrades[userId][subjectId][assessment] = score;
+        }
+        const recoveryValues = school.recoveryGrades[userId][subjectId] || {};
+        const periods = ["p1", "p2", "p3", "p4"].map(period => {
+          const direct = school.periodGrades[userId][subjectId][period];
+          const recovery = recoveryValues[period];
+          if (Number.isFinite(direct) && Number.isFinite(recovery)) return Math.max(direct, recovery);
+          return Number.isFinite(direct) ? direct : recovery;
+        }).filter(Number.isFinite);
+        const finalScore = periods.length ? periods.reduce((total, value) => total + value, 0) / periods.length : null;
+        if (finalScore === null || finalScore === undefined) delete school.grades[userId][subjectId];
+        else school.grades[userId][subjectId] = finalScore;
+        if (school.gradeStatuses?.[userId]) {
+          delete school.gradeStatuses[userId][subjectId];
+          if (!Object.keys(school.gradeStatuses[userId]).length) delete school.gradeStatuses[userId];
         }
       });
       if (saveDB()) { notify("Notas salvas e ranking atualizado.", "success"); render(); }
@@ -1816,6 +1906,8 @@
       school.memberIds = (school.memberIds || []).filter(idValue => idValue !== adminId);
       if (school.grades) delete school.grades[adminId];
       if (school.gradeStatuses) delete school.gradeStatuses[adminId];
+      if (school.periodGrades) delete school.periodGrades[adminId];
+      if (school.recoveryGrades) delete school.recoveryGrades[adminId];
       adminAccount.adminIds = (adminAccount.adminIds || []).filter(schoolIdValue => schoolIdValue !== school.id);
       if (saveDB()) { notify("Acesso administrativo retirado.", "success"); render(); }
     }
@@ -1833,6 +1925,8 @@
       school.pendingIds = (school.pendingIds || []).filter(idValue => idValue !== memberId);
       if (school.grades) delete school.grades[memberId];
       if (school.gradeStatuses) delete school.gradeStatuses[memberId];
+      if (school.periodGrades) delete school.periodGrades[memberId];
+      if (school.recoveryGrades) delete school.recoveryGrades[memberId];
       member.adminIds = (member.adminIds || []).filter(idValue => idValue !== school.id);
       // Salva a associação atualizada e redesenha a lista de membros.
       if (saveDB()) { notify("Membro retirado da sala.", "success"); render(); }
@@ -1999,6 +2093,25 @@
   async function onChange(event) {
     // Guarda o seletor ou campo de arquivo que acabou de mudar.
     const target = event.target;
+    if (target.classList.contains("grade-input") && target.value !== "") {
+      const score = Number(target.value);
+      if (!Number.isFinite(score) || score < 0 || score > 10) {
+        notify("Aviso: a nota deve estar entre 0 e 10.", "warning");
+      }
+    }
+    if (["scaleMax", "subjectMax"].includes(target.name) && target.value !== "") {
+      const maximum = Number(target.value);
+      if (!Number.isFinite(maximum) || maximum < 0 || maximum > 10) {
+        notify("Aviso: o valor deve estar entre 0 e 10.", "warning");
+      }
+    }
+    if (target.dataset.action === "ranking-area-select") {
+      const school = getSchool(target.dataset.school);
+      const area = rankingConfigFor(school).areas.find(item => item.id === target.value);
+      const firstSubject = area?.subjects?.[0];
+      if (firstSubject) return setRoute(`/admin/${target.dataset.school}/${target.dataset.panel}/${encodeURIComponent(firstSubject.id)}`);
+      return;
+    }
     if (target.dataset.action === "ranking-subject-select") {
       return setRoute(`/admin/${target.dataset.school}/${target.dataset.panel}/${encodeURIComponent(target.value)}`);
     }
